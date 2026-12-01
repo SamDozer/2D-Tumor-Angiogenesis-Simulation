@@ -1,0 +1,5 @@
+run,dx,dt,substeps,density_blocked,density_active,ratio
+"baseline (dx = 1, dt = 0.1)",1.0,0.1,20,0.27463,0.4547,1.6556
+smaller time step (dt = 0.05),1.0,0.05,20,0.27462,0.4547,1.6557
+more nutrient sub-steps (40),1.0,0.1,40,0.27463,0.4547,1.6556
+finer grid (dx = 0.5),0.5,0.1,80,0.27466,0.45469,1.6554

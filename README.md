@@ -26,7 +26,8 @@ The simulations use Python and Jupyter Notebooks, employing the finite differenc
 - [Corrected Versions](#corrected-versions)
 - [Known Issues in the Original Notebooks](#known-issues-in-the-original-notebooks)
 - [Extension: Vessels Set the Carrying Capacity](#extension-vessels-set-the-carrying-capacity)
-- [Analyses: Gamma, Grid, Units and Edges](#analyses-gamma-grid-units-and-edges)
+- [Analyses](#analyses)
+- [Limitations](#limitations)
 - [Installation](#installation)
 - [How to Run](#how-to-run)
 - [Tests](#tests)
@@ -43,9 +44,9 @@ The repository is split into two folders so the original work and the later addi
 | Folder | What it is |
 |---|---|
 | [`original/`](original/) | **My summer-school work** (Coimbra, September 2024): the five notebooks, their output figures, my handwritten derivations, course notes, planning sketch and project slides. **Kept unchanged.** |
-| [`corrected/`](corrected/) | **Added later (2026) with the help of Claude, an AI assistant:** corrected versions of the five notebooks, a new extension model (06), four analysis notebooks (07–10), shared code with tests, figures and the gallery script. |
+| [`corrected/`](corrected/) | **Improvements added later (2026):** corrected versions of the five notebooks, a new extension model (06), analysis notebooks (07–12), shared code with tests, results, figures and scripts. |
 
-The repository-level files (`README.md`, `LICENSE`, `CITATION.cff`, `requirements.txt`, `.gitignore`, `.github/`) were also added in 2026. One file in `original/` was too: `original/presentation/CBSS8-project.pdf` is a PDF export of the slides, made so GitHub can display them. The `.pptx` beside it is the original.
+The repository-level files (`README.md`, `LICENSE`, `CITATION.cff`, `requirements.txt`, `.gitignore`, `.github/`) were also added in 2026. One file in `original/` was too: `original/presentation/CBSS8-project.pdf` is a PDF export of the slides, made so GitHub can display them. The `.pptx` beside it is the original. `original/course-notes/08-model-equations-slide.pptx` is course material by Matilde Palmeira, kept for reference.
 
 ---
 
@@ -92,7 +93,7 @@ Each notebook explores a different aspect of tumor angiogenesis:
 │   ├── planning/                           # code-structure planning sketch
 │   ├── presentation/                       # project slides (.pptx, plus a 2026 PDF export)
 │   └── notes.docx                          # working notes
-└── corrected/                              # ADDED LATER (2026) WITH CLAUDE
+└── corrected/                              # IMPROVEMENTS ADDED LATER (2026)
     ├── angiogenesis.py                     # shared code imported by the notebooks
     ├── notebooks/
     │   ├── 01-…05-*.ipynb                  # corrected versions of the five originals
@@ -100,7 +101,10 @@ Each notebook explores a different aspect of tumor angiogenesis:
     │   ├── 07-gamma-comparison.ipynb       # Γ = 0, 0.5, 1 from the course notes
     │   ├── 08-grid-refinement.ipynb        # is the grid fine enough?
     │   ├── 09-physical-units.ipynb         # micrometres and days
-    │   └── 10-no-flux-boundaries.ipynb     # closed edges vs wrap-around
+    │   ├── 10-no-flux-boundaries.ipynb     # closed edges vs wrap-around
+    │   ├── 11-convergence-check.ipynb      # is model 06's result a numerical artifact?
+    │   └── 12-sensitivity-analysis.ipynb   # which parameters control the outcome?
+    ├── results/                            # CSV outputs of notebooks 11 and 12
     ├── figures/                            # figures from the notebooks above
     │   └── upright-notes/                  # upright copies of two sideways note photos
     ├── tests/                              # automatic tests of angiogenesis.py
@@ -163,13 +167,13 @@ $$\nabla^2 n_{i,j} \approx \frac{n_{i+1,j} + n_{i-1,j} + n_{i,j+1} + n_{i,j-1} -
 
 The equation is stepped forward in time with the explicit (forward Euler) method, which is stable only if $D\,\Delta t/\Delta x^2 \le 1/4$. The boundaries are **periodic**: the grid wraps around, so a tumour that reaches one edge reappears on the opposite edge.
 
-**Vessel coupling (irrigation).** In the final model the vessel density $V$ raises the local proliferation rate, and vessels grow where there are tumour cells. As written in the course notes ([page 7](original/course-notes/07-vessel-model-and-gamma.jpg)):
+**Vessel coupling (irrigation).** In the final model the vessel density $V$ raises the local proliferation rate, and vessels grow where there are tumour cells. As on the course's model slide ([`08-model-equations-slide.pptx`](original/course-notes/08-model-equations-slide.pptx), by Matilde Palmeira):
 
-$$\frac{\partial n}{\partial t} = D\,\nabla^2 n + \big[\alpha_0 + \alpha_1\,(V - 1)^{\Gamma}\big]\, n\left(1 - \frac{n}{N_{\max}}\right)$$
+$$\frac{\partial n}{\partial t} = D\,\nabla^2 n + \big[\alpha_0 + \alpha_1\,(V^{\Gamma} - 1)\big]\, n\left(1 - \frac{n}{N_{\max}}\right)$$
 
-$$\frac{\partial V}{\partial t} = \beta(x)\, n\, V \left(1 - \frac{V}{V_{\max}}\right)$$
+$$\frac{\partial V}{\partial t} = \beta(x)\, V\, n \left(1 - \frac{V}{V_{\max}}\right)$$
 
-$\Gamma$ describes how functional the irrigation is (the notes try 0, 0.5 and 1). $\beta$ is $0.001$ on the left half of the grid and $0.1$ on the right half, which is why the vessel-density images split down the middle.
+$\Gamma$ describes how functional the irrigation is (the [handwritten notes](original/course-notes/07-vessel-model-and-gamma.jpg) try 0, 0.5 and 1): with $\Gamma = 0$ vessels give no boost at all. $\beta$ is $0.001$ on the left half of the grid and $0.1$ on the right half, which is why the vessel-density images split down the middle. (Page 7 of the handwritten notes writes the boost as $(V - 1)^{\Gamma}$; the typed slide's $V^{\Gamma} - 1$ is used here.)
 
 > The original notebooks do not implement these equations exactly; see [Known Issues](#known-issues-in-the-original-notebooks). The [corrected versions](#corrected-versions) do.
 
@@ -195,7 +199,7 @@ These are photos of the notebooks I worked from during the summer school, includ
 | <img src="original/course-notes/01-day2-tumour-phases-and-taxis.jpg" width="300"><br>1 · Day 2: tumour phases, chemotaxis, haptotaxis, durotaxis | <img src="original/course-notes/02-grid-and-gaussian-initial-condition.jpg" width="300"><br>2 · Grid and Gaussian initial condition |
 | <img src="original/course-notes/03-diffusion-and-fisher-kolmogorov.jpg" width="300"><br>3 · Diffusion and Fisher–Kolmogorov | <img src="original/course-notes/04-finite-difference-update.jpg" width="300"><br>4 · Finite-difference update |
 | <img src="original/course-notes/05-laplacian-explanation.jpg" width="300"><br>5 · What the discrete Laplacian does | <img src="corrected/figures/upright-notes/06-model-overview-and-parameters.jpg" width="300"><br>6 · Overview of models 1–4 and their parameters ([original photo](original/course-notes/06-model-overview-and-parameters.jpg)) |
-| <img src="corrected/figures/upright-notes/07-vessel-model-and-gamma.jpg" width="300"><br>7 · Vessel model, β split and the meaning of γ ([original photo](original/course-notes/07-vessel-model-and-gamma.jpg)) | |
+| <img src="corrected/figures/upright-notes/07-vessel-model-and-gamma.jpg" width="300"><br>7 · Vessel model, β split and the meaning of γ ([original photo](original/course-notes/07-vessel-model-and-gamma.jpg)) | [`08-model-equations-slide.pptx`](original/course-notes/08-model-equations-slide.pptx)<br>8 · The course's model slide (by Matilde Palmeira): the typed tumour and vessel equations used in notebook 05 |
 
 Pages 6 and 7 are shown from upright copies in `corrected/figures/upright-notes/`; the photos in `original/` are unchanged.
 
@@ -265,8 +269,8 @@ These are the five original notebooks in [`original/notebooks/`](original/notebo
 
 Each corrected notebook:
 
-- implements the equations from [Mathematical Background](#mathematical-background) exactly, with the same parameters, grid and periodic boundaries as the original (notebook 05 uses the vessel equations as written in the course notes);
-- runs top to bottom in a fresh kernel and uses NumPy array operations instead of nested Python loops (seconds instead of minutes);
+- implements the equations from [Mathematical Background](#mathematical-background) exactly, with the same parameters, grid and periodic boundaries as the original (notebook 05 uses the vessel equations from the course's model slide);
+- runs top to bottom in a fresh kernel and uses NumPy array operations instead of nested Python loops (notebooks 01–10 run in seconds to a minute instead of many minutes);
 - explains, in a "What changed from the original" note, every difference from the original;
 - checks numerical stability, and for the diffusion-only models checks that the total amount of tumour cells is conserved.
 
@@ -276,7 +280,7 @@ What the corrected models show:
 
 - **With the growth term fixed, tumours saturate fast.** In model 3 the tumour reaches $N_{\max}$ within about 100 steps; in the original its peak density only rose from 0.10 to 0.14 over 2000 steps.
 - **Models 3 and 4 are under-resolved.** The tumour edge is about $\sqrt{D/\alpha_0}$ wide: 0.02 grid cells in model 3 and 0.2 in model 4. When the edge is thinner than a grid cell, how fast the tumour spreads depends on the grid. [Notebook 08](corrected/notebooks/08-grid-refinement.ipynb) measures this: at $\Delta x = 1$ the front is 4.4× too fast in model 3 and 1.3× in model 4.
-- **In model 5 the vessels barely affect the tumour.** On the right half the vessels reach $V_{\max}$ by about step 500 and raise the growth rate to about 2.73, yet re-running with $\beta = 0$ changes the tumour area by less than 1 %. The front is pushed by the sparse cells at its leading edge, where no vessels have formed yet ($V = 1$, so $(V - 1)^{\Gamma} = 0$), while behind the front the tumour is already at $N_{\max}$, so a higher growth rate has nothing to act on. For the vasculature to matter, it has to act ahead of the front or limit the tumour, for example through a carrying capacity that depends on $V$. The [extension below](#extension-vessels-set-the-carrying-capacity) does exactly that.
+- **In model 5 the vessels barely affect the tumour.** On the right half the vessels approach $V_{\max}$ by about step 500 and raise the growth rate towards 2, yet re-running with $\beta = 0$ changes the tumour area by at most 0.03 %. The front is pushed by the sparse cells at its leading edge, where almost no vessels have formed yet ($V \approx 1$, so $V^{\Gamma} - 1 \approx 0$), while behind the front the tumour is already at $N_{\max}$, so a higher growth rate has nothing to act on. For the vasculature to matter, it has to act ahead of the front or limit the tumour, for example through a carrying capacity that depends on $V$. The [extension below](#extension-vessels-set-the-carrying-capacity) does exactly that.
 
 ---
 
@@ -290,7 +294,7 @@ What the corrected models show:
 | 02 | `range(num_step)` stops at 1999 | The step-2000 snapshot is never drawn |
 | 03, 04 | Growth term is inside the `(D / delta_x**2) * (...)` bracket | Growth rate multiplied by $D$: 1000× too slow in 03, 20× in 04 |
 | 05 | Same bracket issue, and `(1 - n/N_Max)` also multiplies the diffusion term | Growth multiplied by $D = 0.2$; diffusion switches off where the tumour is dense |
-| 05 | Code uses `Alpha_one*(V**Gamma - 1)` and `Beta*n*(1 - V/V_max)`; the course notes write $\alpha_1 (V-1)^{\Gamma}$ and $\beta\, n\, V (1 - V/V_{\max})$ | Smaller growth boost from vessels (1 instead of about 1.73 at $V_{\max}$) and slower vessel growth |
+| 05 | Vessel growth is `Beta*n*(1 - V/V_max)`; the course's model slide has $\beta\, V\, n\,(1 - V/V_{\max})$ | Vessels grow more slowly than in the model as taught |
 | 02–05 | All save figures as `matrix_step_{time}.png` in the working folder | Notebooks overwrite each other's images (these files are git-ignored) |
 
 The diagnosis was checked by re-implementing notebook 03's update line: it reproduces every maximum density the notebook printed, from 0.0991 to 0.1384.
@@ -327,20 +331,37 @@ Parameters are in grid units and chosen for illustration, not calibrated to tiss
 
 ---
 
-## Analyses: Gamma, Grid, Units and Edges
+## Analyses
 
-Four notebooks in `corrected/notebooks/` test how far the models can be trusted:
+Six notebooks in `corrected/notebooks/` test how far the models can be trusted:
 
 | Notebook | Question | Answer |
 |---|---|---|
-| [07 · Γ comparison](corrected/notebooks/07-gamma-comparison.ipynb) | The course notes try Γ = 0, 0.5 and 1 ("how functional the irrigation is"). What changes? | Only **Γ = 0** lets vessels matter: tumour area is up to 40 % larger by step 300. With Γ = 0.5 or 1 the change is under 1 %, because the boost $(V-1)^{\Gamma}$ is still near zero at the advancing edge. |
+| [07 · Γ comparison](corrected/notebooks/07-gamma-comparison.ipynb) | The course notes try Γ = 0, 0.5 and 1 ("how functional the irrigation is"). What changes? | Almost nothing. Γ = 0 is identical to having no vessel growth, and Γ = 0.5 or 1 change the tumour area by at most about 0.2 %, because the boost $V^{\Gamma} - 1$ is still near zero at the advancing edge. Raising the growth *rate* is the wrong lever; raising the *carrying capacity* (06) is the one that matters. |
 | [08 · Grid refinement](corrected/notebooks/08-grid-refinement.ipynb) | Is $\Delta x = 1$ fine enough? | No, not for small $D$. Fronts are **4.4×** too fast in model 3, **1.3×** in model 4 and **1.1×** in model 5. Theory predicts the error to within 2–3 %. A spacing no larger than the front width $\sqrt{D/\alpha}$ keeps the error near 5 %. |
 | [09 · Physical units](corrected/notebooks/09-physical-units.ipynb) | What are the models in µm and days? | With 10 µm per cell and a 24 h doubling time: grids are 1–2 mm of tissue, growth runs cover 140–290 days, and fronts move 0.6–6 µm/day. Model 06's nutrient reach (80 µm) is about half the ~170 µm measured for oxygen in tumours (Thomlinson & Gray 1955, [doi:10.1038/bjc.1955.55](https://doi.org/10.1038/bjc.1955.55)). |
 | [10 · Closed edges](corrected/notebooks/10-no-flux-boundaries.ipynb) | What if the grid does not wrap around? | With no-flux edges the tumour no longer reappears on the far side. Totals change by about 4 % or less, and model 06's result (0.455 vs 0.27) is unchanged. |
+| [11 · Convergence check](corrected/notebooks/11-convergence-check.ipynb) | Is model 06's result a numerical artifact? | No. Halving the time step, doubling the nutrient sub-steps or halving the grid spacing (4× more cells) changes the densities by at most 0.0001. |
+| [12 · Sensitivity analysis](corrected/notebooks/12-sensitivity-analysis.ipynb) | Which parameters control model 06's outcome? | Angiogenesis raises the sustainable density for every value tested (+36 % to +74 %); at the measured oxygen reach (~170 µm) the benefit is +42 % to +49 %. The supply ratio sets the density, the angiogenesis rate sets the benefit until vessels saturate, and proliferation and diffusion barely matter. A derived equilibrium formula predicts the simulated densities to within about 0.01 (largest difference 0.011). Results are saved in [`corrected/results/`](corrected/results/). |
 
-| Γ comparison (07) | Grid refinement (08) |
+| Grid refinement (08) | Sensitivity of model 06 (12) |
 |:--:|:--:|
-| ![Gamma comparison](corrected/figures/07-gamma-comparison-2.png) | ![Grid refinement](corrected/figures/08-grid-refinement-1.png) |
+| ![Grid refinement](corrected/figures/08-grid-refinement-1.png) | ![Sensitivity map](corrected/figures/12-sensitivity-analysis-2.png) |
+
+---
+
+## Limitations
+
+- **Verified, not validated.**
+  - The tests and analyses show that the equations are solved correctly (conservation, exact solutions, front speeds, convergence) and that the conclusions are robust within the model.
+  - They do not show that the model behaves like a real tumour. No parameter is fitted to experimental data.
+  - The only quantitative link to measurements is the oxygen penetration length used to set the plausible range of $L$ (Thomlinson & Gray 1955).
+- **Vessels are a continuous density, not a network.**
+  - There are no individual capillaries, tip cells, blood flow or VEGF field.
+  - Model 06 is a simplified continuum version of the mechanisms in the cell-based and phase-field models cited above.
+- **Physical units rest on two assumptions** (10 µm per grid cell, 24 h doubling time; [notebook 09](corrected/notebooks/09-physical-units.ipynb)).
+- **Models 3–5 use a grid that is too coarse** for quantitative front speeds ([notebook 08](corrected/notebooks/08-grid-refinement.ipynb)). Model 06's main result does not have this problem ([notebook 11](corrected/notebooks/11-convergence-check.ipynb)).
+- **The domain is a 2D slice** with periodic boundaries by default ([notebook 10](corrected/notebooks/10-no-flux-boundaries.ipynb) compares closed edges).
 
 ---
 
@@ -364,7 +385,7 @@ Launch Jupyter and open a notebook from `corrected/notebooks/` or `original/note
 jupyter notebook
 ```
 
-Run the cells top to bottom (**Kernel → Restart & Run All**). The corrected notebooks are self-contained and run in seconds. The originals are slow (nested Python loops), and the original notebook 02 only runs after another notebook has defined `num_step` and `matrix_next` (see [Known Issues](#known-issues-in-the-original-notebooks)).
+Run the cells top to bottom (**Kernel → Restart & Run All**). The corrected notebooks are self-contained. Notebooks 01–10 run in seconds to about a minute; notebook 12 takes several minutes and notebook 11 about 15–20 minutes (its finer-grid run). The originals are slow (nested Python loops), and the original notebook 02 only runs after another notebook has defined `num_step` and `matrix_next` (see [Known Issues](#known-issues-in-the-original-notebooks)).
 
 To regenerate the gallery images from the notebooks' saved outputs:
 
@@ -380,6 +401,8 @@ The corrected notebooks share their numerical code through [`corrected/angiogene
 - diffusion conserves the total amount of tumour cells, with both kinds of edges;
 - the Laplacian is exact for quadratic functions;
 - growth matches the exact logistic solution;
+- the extension model's tumour core settles at its derived equilibrium density;
+- a refined grid describes the same tumour, and the nutrient update stays stable on it;
 - a tumour front approaches the theoretical speed $2\sqrt{D\alpha}$;
 - no-flux edges do not wrap around;
 - unstable time steps are rejected.

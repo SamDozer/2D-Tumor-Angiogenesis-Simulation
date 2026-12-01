@@ -85,10 +85,70 @@ def test_cutoff_zeroes_the_gaussian_tails():
     assert np.all((n == 0) | (n >= 1e-3))
 
 
-def test_vessel_boost_is_zero_without_new_vessels():
-    V = np.array([1.0, 1.0 + 1e-9, 4.0])
-    assert ag.vessel_boost(V, 0.0).tolist() == [0.0, 1.0, 1.0]
-    assert ag.vessel_boost(V, 0.5)[[0, 2]].tolist() == [0.0, pytest.approx(3**0.5)]
+def test_vessel_boost_follows_the_course_slide():
+    # boost = V^gamma - 1: zero without new vessels (V = 1) and for non-functional
+    # irrigation (gamma = 0); at V_max = 4 it is sqrt(4) - 1 = 1 for gamma = 0.5
+    V = np.array([1.0, 2.0, 4.0])
+    assert ag.vessel_boost(V, 0.0).tolist() == [0.0, 0.0, 0.0]
+    assert ag.vessel_boost(V, 0.5).tolist() == pytest.approx([0.0, 2**0.5 - 1, 1.0])
+    assert ag.vessel_boost(V, 1.0).tolist() == pytest.approx([0.0, 1.0, 3.0])
+
+
+def test_refined_grid_describes_the_same_tumour():
+    coarse = ag.three_regions(200, cutoff=1e-3)
+    fine = ag.three_regions(400, cutoff=1e-3, dx=0.5)
+    assert np.allclose(fine[::2, ::2], coarse)          # same values at shared points
+
+
+def test_patch_mean_measures_the_same_tissue_on_any_grid():
+    field = np.add.outer(np.arange(200.0), np.zeros(200))        # value = row position
+    fine = np.add.outer(np.arange(400.0) * 0.5, np.zeros(400))
+    assert ag.patch_mean(field, ag.LEFT_PATCH) == pytest.approx(99.5)   # rows 60-139
+    assert ag.patch_mean(fine, ag.LEFT_PATCH) == pytest.approx(99.75)   # rows 60-139.5
+
+
+def test_nutrient_model_works_for_other_domain_sizes():
+    out = ag.run_nutrient_model(size=100, t_end=1.0)
+    assert np.isfinite(out["left"]).all() and np.isfinite(out["right"]).all()
+
+
+def test_nutrient_model_always_records_the_final_step():
+    out = ag.run_nutrient_model(t_end=0.5)                       # shorter than record_every
+    assert out["t"] == [pytest.approx(0.5)] and len(out["left"]) == 1
+
+
+def test_nutrient_substeps_are_stable_when_both_limits_bind():
+    # short nutrient reach: diffusion and consumption both push dt_c down
+    out = ag.run_nutrient_model(L=0.75, t_end=2.0, beta_right=0.5)
+    assert np.isfinite(out["c"]).all() and out["c"].min() >= 0 and out["c"].max() <= 1 + 1e-9
+
+
+def test_vessel_boost_is_never_negative():
+    assert ag.vessel_boost(np.array([0.9, 0.0]), 0.5).tolist() == [0.0, 0.0]
+
+
+def test_nutrient_model_raises_substeps_on_fine_grids():
+    out = ag.run_nutrient_model(dx=0.5, t_end=0.5)
+    assert out["substeps"] >= 80                     # 40 * 0.1 / (0.2 * 0.25)
+    assert np.isfinite(out["c"]).all() and np.isfinite(out["n"]).all()
+
+
+def test_nutrient_equilibrium_solves_the_steady_state():
+    for V, r, n_max in [(1.0, 0.1, 1.0), (4.0, 0.1, 1.0), (2.5, 0.3, 1.0), (1.0, 0.1, 2.0)]:
+        c = ag.nutrient_equilibrium(V, r, n_max)
+        assert n_max * c**2 + r * V * c - r * V == pytest.approx(0, abs=1e-12)
+        assert 0 < c < 1
+
+
+def test_tumour_core_settles_at_the_nutrient_equilibrium():
+    # no angiogenesis, short nutrient reach: the core reaches the uniform steady state
+    out = ag.run_nutrient_model(beta_left=0.0, beta_right=0.0, L=4.0, t_end=100.0)
+    assert out["left"][-1] == pytest.approx(ag.nutrient_equilibrium(1.0, 0.1), abs=0.005)
+
+
+def test_nutrient_model_without_angiogenesis_keeps_vessels_constant():
+    out = ag.run_nutrient_model(beta_left=0.0, beta_right=0.0, t_end=5.0)
+    assert np.array_equal(out["V"], np.ones_like(out["V"]))
 
 
 def test_irrigation_without_vessel_growth_is_plain_fisher_kolmogorov():
