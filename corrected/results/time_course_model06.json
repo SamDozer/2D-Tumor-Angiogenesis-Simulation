@@ -1,0 +1,14 @@
+{
+  "file": "time_course_model06.csv",
+  "parameters": {
+    "beta": 0.5,
+    "t_end": 100.0,
+    "record_every": 1.0
+  },
+  "seed": null,
+  "code_commit": "e7d0f5c30de898baec54bfb16f58ca718c94747e",
+  "code_modified": true,
+  "python": "3.13.17",
+  "numpy": "2.5.5",
+  "matplotlib": "3.11.2"
+}

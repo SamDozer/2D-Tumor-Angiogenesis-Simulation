@@ -4,8 +4,15 @@ The notebooks import this file (it sits one folder above them), and the
 tests in corrected/tests/ check it. Grid quantities are in grid units:
 delta_x is the cell size and delta_t the time step.
 """
+import hashlib
+
 import numpy as np
 import matplotlib.pyplot as plt
+
+# Fingerprint of this file as it was when imported: save_results records it, so a
+# result can be traced to the exact code that produced it.
+with open(__file__, "rb") as _f:      # line endings normalised: same hash on Windows and Linux
+    CODE_SHA256 = hashlib.sha256(_f.read().replace(b"\r\n", b"\n")).hexdigest()
 
 
 # ---------------------------------------------------------------- numerics
@@ -151,7 +158,8 @@ def patch_mean(field, patch):
 
 def run_nutrient_model(beta_left=0.0, beta_right=0.5, *, size=200, dx=1.0, dt=0.1, t_end=100.0,
                        D=0.2, alpha0=1.0, n_max=1.0, v_max=4.0, D_c=40.0, L=8.0,
-                       supply_ratio=0.1, substeps=20, cutoff=1e-3, bc="periodic", record_every=1.0):
+                       supply_ratio=0.1, substeps=20, cutoff=1e-3, bc="periodic", record_every=1.0,
+                       snapshot_steps=()):
     """Run the extension model (notebook 06) and return its key outputs.
 
     Nutrient consumption is lam = D_c / L^2, so L is how far nutrient reaches
@@ -159,9 +167,18 @@ def run_nutrient_model(beta_left=0.0, beta_right=0.5, *, size=200, dx=1.0, dt=0.
     runs at beta_left on the left half and beta_right on the right half.
     `substeps` is raised automatically if the nutrient update would be unstable.
 
-    Returns a dict with the final fields ("n", "c", "V"), the mean tumour density
-    over time in the left and right patches ("t", "left", "right"), and the
-    stable number of nutrient sub-steps actually used ("substeps").
+    Returns a dict with:
+      "n", "c", "V"       final fields;
+      "t", "left", "right" mean tumour density over time in the two patches;
+      "mass"              total tumour amount (sum of n times cell area) over time;
+      "mean_c"            tumour-weighted mean nutrient level over time;
+      "starved"           share of the tumour (weighted by n) whose nutrient is
+                          below starved_threshold, over time;
+      "V_left", "V_right" mean vessel density in the two patches over time;
+      "starved_threshold" nutrient_equilibrium(1, supply_ratio, n_max) + 0.05,
+                          i.e. just above what a tumour without new vessels settles at;
+      "snapshots"         {step: (n, c, V)} for each step in snapshot_steps;
+      "substeps"          the stable number of nutrient sub-steps actually used.
     """
     l = int(round(size / dx))
     lam = D_c / L**2
@@ -181,19 +198,262 @@ def run_nutrient_model(beta_left=0.0, beta_right=0.5, *, size=200, dx=1.0, dt=0.
     beta = beta_split(l, beta_left, beta_right)
     steps = int(round(t_end / dt))
     every = max(1, int(round(record_every / dt)))
-    out = {"t": [], "left": [], "right": [], "substeps": substeps}
+    threshold = float(nutrient_equilibrium(1.0, supply_ratio, n_max)) + 0.05
+    snapshot_steps = set(snapshot_steps)
+    out = {"t": [], "left": [], "right": [], "mass": [], "mean_c": [], "starved": [],
+           "V_left": [], "V_right": [],
+           "starved_threshold": threshold, "snapshots": {}, "substeps": substeps}
     for step in range(1, steps + 1):
         n, c, V = nutrient_step(n, c, V, beta, D, alpha0, n_max, v_max, D_c, lam, s,
                                 dt, substeps, dx, bc)
         if step % every == 0 or step == steps:          # always record the end
+            total = n.sum()
             out["t"].append(step * dt)
             out["left"].append(patch_mean(n, LEFT_PATCH))
             out["right"].append(patch_mean(n, RIGHT_PATCH))
+            out["mass"].append(float(total * dx * dx))
+            out["mean_c"].append(float((n * c).sum() / total) if total > 0 else np.nan)
+            out["starved"].append(float(n[c < threshold].sum() / total) if total > 0 else np.nan)
+            out["V_left"].append(patch_mean(V, LEFT_PATCH))
+            out["V_right"].append(patch_mean(V, RIGHT_PATCH))
+        if step in snapshot_steps:
+            out["snapshots"][step] = (n.copy(), c.copy(), V.copy())
     out.update(n=n, c=c, V=V)
     return out
 
 
+def angiogenesis_benefit(beta=0.5, **params):
+    """Effect of angiogenesis in model 06, measured on the same piece of tissue.
+
+    Runs the model twice: angiogenesis active in the right half (beta) and a control
+    with no angiogenesis anywhere, and compares the right patch of the two runs.
+    (Comparing the right patch with the left patch of one run would also count the
+    tumour's starting position, which overlaps the right patch more.)
+    Returns (density without angiogenesis, density with angiogenesis, benefit in %)."""
+    control = run_nutrient_model(0.0, 0.0, **params)["right"][-1]
+    active = run_nutrient_model(0.0, beta, **params)["right"][-1]
+    return control, active, 100 * (active / control - 1)
+
+
+# ------------------------------------------------- vessel migration (notebook 16)
+
+def taxis_tendency(V, g, chi, dx):
+    """Chemotaxis term -div(chi V grad g) for a 2D field, with first-order upwind
+    fluxes on the cell faces and zero flux through the domain edges, so the total
+    of V is conserved exactly. Returns the tendency and the largest face speed
+    |chi grad g|, which sets the stable time step."""
+    T = np.zeros_like(V)
+    u = chi * (g[:, 1:] - g[:, :-1]) / dx                   # faces between columns
+    F = u * np.where(u > 0, V[:, :-1], V[:, 1:])
+    T[:, :-1] -= F / dx
+    T[:, 1:] += F / dx
+    w = chi * (g[1:, :] - g[:-1, :]) / dx                   # faces between rows
+    G = w * np.where(w > 0, V[:-1, :], V[1:, :])
+    T[:-1, :] -= G / dx
+    T[1:, :] += G / dx
+    speed = max(float(np.abs(u).max(initial=0.0)), float(np.abs(w).max(initial=0.0)))
+    return T, speed
+
+
+def _near(mask, cells):
+    """Cells within `cells` grid steps (4-neighbour) of a True cell of `mask`."""
+    out = mask.copy()
+    for _ in range(cells):
+        p = np.pad(out, 1)
+        out = out | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+    return out
+
+
+def run_angiogenesis_switch(mode="active", *, size=200, dx=1.0, dt=0.1, t_end=300.0,
+                            D=0.2, alpha0=1.0, n_max=1.0, D_c=40.0, L=8.0, supply_ratio=0.1,
+                            L_tissue=20.0, band=5.0, V_parent=2.0, v_max=4.0, seed_V=0.1,
+                            D_g=20.0, delta=0.05, sigma=1.0, mu=0.1, D_V=0.05, chi=5.0, beta=1.0,
+                            tumour_x=40.0, tumour_sigma=10.0, A=0.05, cutoff=1e-3,
+                            death=0.0, c_death=0.15, record_every=1.0, snapshot_times=()):
+    """Avascular-to-vascular switch (notebook 16): a tumour near one parent vessel, with new
+    vessels that sprout from it, climb a VEGF gradient and multiply. With the default
+    settings the tumour reaches the parent vessel first and new vessels then grow into it.
+
+    Fields (no-flux edges):
+      n  tumour:    n_t = D lap n + alpha0 n (n_max c - n)/n_max - death n max(0, (c_death - c)/c_death)
+      c  nutrient:  c_t = D_c lap c + s (V0 + Vn)(1 - c) - lam_h c - lam n c
+      g  VEGF:      g_t = D_g lap g + sigma n (1 - c) - delta g - mu (V0 + Vn) g
+      Vn new vessels: Vn_t = D_V lap Vn - div(chi Vn grad g) + beta Vn g (1 - (V0 + Vn)/v_max)
+    V0 is a fixed parent vessel (density V_parent in the strip x < band); new vessels
+    start as seed_V in the same strip. lam = D_c / L^2 (uptake by tumour),
+    lam_h = D_c / L_tissue^2 (uptake by healthy tissue), s = supply_ratio * lam.
+    The nutrient starts at its tumour-free steady state.
+
+    mode: "active"; "blocked" (D_V = chi = beta = 0); "chemotaxis_only" (beta = 0);
+    "growth_only" (D_V = chi = 0).
+
+    Returns a dict with time series "t", "mass", "mean_c" (tumour-weighted mean
+    nutrient), "vessels" (total new vessels), "front" (x position of the new-vessel front, the largest x where
+    the column maximum of Vn is >= 0.5), "tumour_edge" (smallest x with n >= 0.05, i.e. the
+    tumour side facing the parent vessel), "near_tumour" (largest Vn within 5 cells of
+    the tumour, i.e. of n >= 0.05); "arrival" (first time near_tumour >= 0.5, or None);
+    "snapshots" {time: (n, c, g, Vn)}; final fields; and the sub-step counts used.
+    """
+    if mode not in ("active", "blocked", "chemotaxis_only", "growth_only"):
+        raise ValueError(f"unknown mode {mode!r}")
+    if mode in ("blocked", "growth_only"):
+        D_V, chi = 0.0, 0.0
+    if mode in ("blocked", "chemotaxis_only"):
+        beta = 0.0
+    l = int(round(size / dx))
+    x = np.arange(l) * dx
+    X = np.broadcast_to(x, (l, l))
+    Y = X.T
+    lam, lam_h = D_c / L**2, D_c / L_tissue**2
+    s = supply_ratio * lam
+    check_stability(D, dt, dx)
+    k_c = max(1, int(np.ceil(max(D_c * dt / (0.2 * dx**2),
+                                 (8 * D_c / dx**2 + s * max(V_parent, v_max) + lam * n_max + lam_h) * dt / 1.8))))
+    dt_c = dt / k_c
+
+    V0 = np.where(X < band, V_parent, 0.0)
+    Vn = np.where(X < band, seed_V, 0.0)
+    n = A * np.exp(-((X - tumour_x)**2 + (Y - size / 2)**2) / (2 * tumour_sigma**2))
+    if cutoff:
+        n[n < cutoff] = 0.0
+    c = np.zeros((l, l))
+    for _ in range(int(np.ceil(5 / lam_h / dt_c))):     # tumour-free steady state (5 relaxation times)
+        c = c + dt_c * (D_c * laplacian(c, dx, "noflux") + s * V0 * (1 - c) - lam_h * c)
+    g = np.zeros((l, l))
+
+    steps = int(round(t_end / dt))
+    every = max(1, int(round(record_every / dt)))
+    snap_steps = {int(round(t / dt)): t for t in snapshot_times}
+    out = {"t": [], "mass": [], "mean_c": [], "vessels": [], "front": [], "tumour_edge": [],
+           "near_tumour": [], "snapshots": {}, "nutrient_substeps": k_c, "max_vessel_substeps": 0}
+    for step in range(1, steps + 1):
+        V = V0 + Vn
+        # nutrient: more sub-steps if new vessels pushed the total above the assumed maximum
+        k = max(k_c, int(np.ceil((8 * D_c / dx**2 + s * float(V.max()) + lam * n_max + lam_h) * dt / 1.8)))
+        out["nutrient_substeps"] = max(out["nutrient_substeps"], k)
+        for _ in range(k):
+            c = c + (dt / k) * (D_c * laplacian(c, dx, "noflux") + s * V * (1 - c) - lam_h * c - lam * n * c)
+        # VEGF and new vessels: each sub-step is sized from the current fields, so that
+        # outflow from any cell (chemotaxis + diffusion) and decay stay below 80 % per sub-step
+        remaining, count = dt, 0
+        while remaining > 1e-12 * dt:
+            T, speed = taxis_tendency(Vn, g, chi, dx)
+            rate = (4 * speed / dx + 4 * max(D_V, D_g) / dx**2 + delta + mu * float((V0 + Vn).max())
+                    + beta * float(g.max(initial=0.0)) * max(1.0, float((V0 + Vn).max()) / v_max))
+            h = min(remaining, 0.8 / rate) if rate > 0 else remaining
+            g_next = g + h * (D_g * laplacian(g, dx, "noflux") + sigma * n * (1 - c) - delta * g - mu * (V0 + Vn) * g)
+            Vn = Vn + h * (D_V * laplacian(Vn, dx, "noflux") + T + beta * Vn * g * (1 - (V0 + Vn) / v_max))
+            g = g_next
+            remaining -= h
+            count += 1
+        out["max_vessel_substeps"] = max(out["max_vessel_substeps"], count)
+        n = n + dt * (D * laplacian(n, dx, "noflux") + alpha0 * n * (n_max * c - n) / n_max
+                      - death * n * np.maximum(0.0, (c_death - c) / c_death))
+        if step % every == 0 or step == steps:
+            total = n.sum()
+            tumour = n >= 0.05
+            cols = np.nonzero(Vn.max(axis=0) >= 0.5)[0]
+            out["t"].append(step * dt)
+            out["mass"].append(float(total * dx * dx))
+            out["mean_c"].append(float((n * c).sum() / total) if total > 0 else np.nan)
+            out["vessels"].append(float(Vn.sum() * dx * dx))
+            out["front"].append(float(cols.max() * dx) if cols.size else np.nan)
+            edge_cols = np.nonzero(tumour.any(axis=0))[0]
+            out["tumour_edge"].append(float(edge_cols.min() * dx) if edge_cols.size else np.nan)
+            out["near_tumour"].append(float(Vn[_near(tumour, int(round(5 / dx)))].max()) if tumour.any() else 0.0)
+        if step in snap_steps:
+            out["snapshots"][snap_steps[step]] = (n.copy(), c.copy(), g.copy(), Vn.copy())
+    out["arrival"] = next((t for t, v in zip(out["t"], out["near_tumour"]) if v >= 0.5), None)
+    out.update(n=n, c=c, g=g, Vn=Vn, V0=V0)
+    return out
+
+
 # ------------------------------------------------------------- analysis
+
+def morris_elementary_effects(f, bounds, r=10, levels=4, seed=0):
+    """Morris screening: a cheap global sensitivity analysis.
+
+    f(params) takes a dict {name: value} and returns a float or a 1D array of
+    outputs. bounds is {name: (low, high, "lin" or "log")}. Each of the r
+    trajectories starts at a random point of a `levels`-level grid on the unit
+    cube and moves one parameter at a time by delta = levels / (2 (levels - 1)),
+    so it costs r * (k + 1) calls of f for k parameters.
+
+    Elementary effects are measured in unit-cube coordinates, i.e. normalised
+    by each parameter's range (on a log scale for "log" bounds), so they can be
+    compared across parameters. Returns a dict with, per parameter name,
+    "mu_star" (mean absolute effect: overall importance) and "sigma" (standard
+    deviation of the effects: nonlinearity and/or interactions), each an array
+    over outputs, plus "evaluations".
+    """
+    rng = np.random.default_rng(seed)
+    names = list(bounds)
+    k = len(names)
+    delta = levels / (2 * (levels - 1))
+    base_levels = np.arange(levels)[np.arange(levels) / (levels - 1) + delta <= 1 + 1e-12] / (levels - 1)
+
+    def to_params(u):
+        params = {}
+        for name, ui in zip(names, u):
+            low, high, scale = bounds[name]
+            params[name] = low * (high / low) ** ui if scale == "log" else low + ui * (high - low)
+        return params
+
+    effects = {name: [] for name in names}
+    evaluations = 0
+    for _ in range(r):
+        u = rng.choice(base_levels, size=k)
+        y = np.atleast_1d(np.asarray(f(to_params(u)), dtype=float)); evaluations += 1
+        for i in rng.permutation(k):
+            u = u.copy(); u[i] += delta
+            y_new = np.atleast_1d(np.asarray(f(to_params(u)), dtype=float)); evaluations += 1
+            effects[names[i]].append((y_new - y) / delta)
+            y = y_new
+    result = {name: {"mu_star": np.mean(np.abs(e), axis=0), "sigma": np.std(e, axis=0, ddof=1)}
+              for name, e in ((n_, np.array(v)) for n_, v in effects.items())}
+    result["evaluations"] = evaluations
+    return result
+
+
+def save_results(path, header, rows, params, seed=None):
+    """Write rows to a CSV file and a .json sidecar describing how they were made:
+    parameters, seed, Python and package versions, the SHA-256 of angiogenesis.py as
+    imported ("code_sha256", the exact code used), and the git commit checked out.
+    "code_modified" is true if corrected/angiogenesis.py differed from that commit
+    when the results were written."""
+    import csv, json, os, platform, subprocess
+    import matplotlib
+    with open(path, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(header)
+        writer.writerows(rows)
+    here = os.path.dirname(os.path.abspath(__file__))
+
+    def git(*args):
+        """stdout of a git command, or None if git is missing or the command fails."""
+        try:
+            done = subprocess.run(["git", *args], cwd=here, capture_output=True, text=True, timeout=20)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return done.stdout.strip() if done.returncode == 0 else None
+
+    commit = git("rev-parse", "HEAD")
+    status = git("status", "--porcelain", "--", "angiogenesis.py")
+    meta = {
+        "file": os.path.basename(path),
+        "parameters": params,
+        "seed": seed,
+        "code_sha256": CODE_SHA256,
+        "code_commit": commit,
+        "code_modified": None if status is None else status != "",
+        "python": platform.python_version(),
+        "numpy": np.__version__,
+        "matplotlib": matplotlib.__version__,
+    }
+    with open(os.path.splitext(path)[0] + ".json", "w") as f:
+        json.dump(meta, f, indent=2, default=str)
+    return meta
+
 
 def front_position(n, dx, level=0.5):
     """Position of a 1D front moving right: where n first drops below `level`,

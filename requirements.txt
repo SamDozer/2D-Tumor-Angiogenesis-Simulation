@@ -1,9 +1,16 @@
-# 2D Tumor Angiogenesis Simulation — Python dependencies
+# 2D Tumor Angiogenesis Simulation — Python dependencies (Python 3.13)
 # Install with:  pip install -r requirements.txt
+# Versions are pinned to the ones the results in corrected/results/ were produced with;
+# each result file's .json sidecar records the versions actually used.
 
-numpy
-matplotlib
-jupyter
+numpy==2.5.5
+matplotlib==3.11.2
 
-# Only needed to run the tests:  python -m pytest corrected
-pytest
+# Running and re-executing the notebooks (corrected/scripts/run_all.py)
+jupyter==1.1.1
+nbformat==5.11.1
+nbclient==0.11.0
+ipykernel==7.4.0
+
+# Tests:  python -m pytest corrected
+pytest==9.2.0
