@@ -12,11 +12,19 @@ abstract: >-
   (Fisher-Kolmogorov diffusion and proliferation coupled to vessel growth),
   implemented in Python with the finite-difference method. Built at the
   Computational Biology Summer School in Coimbra (September 2024) under the
-  guidance of Rui Travasso and Matilda Palmeira; the repository keeps the
-  original notebooks alongside corrected and extended versions.
+  guidance of Rui Travasso and Matilde Palmeira; the repository keeps the
+  original notebooks alongside corrected versions, two extension models
+  (vessels that set the carrying capacity through a nutrient, and an
+  avascular-to-vascular switch with VEGF-driven vessel sprouting), and
+  analyses of numerical convergence, sensitivity (one-at-a-time and Morris
+  screening), the dimensionless form, and a comparison of vessel speed with
+  measured sprout speeds. Results are reproducible with one command, with
+  pinned versions and a metadata record for every result.
 keywords:
   - tumor angiogenesis
   - Fisher-Kolmogorov equation
   - reaction-diffusion
   - finite-difference method
   - computational biology
+  - sensitivity analysis
+  - VEGF

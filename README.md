@@ -1,7 +1,7 @@
 # 🧬 2D Tumor Angiogenesis Simulation
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-![Python](https://img.shields.io/badge/Python-3.x-blue.svg)
+![Python](https://img.shields.io/badge/Python-3.13-blue.svg)
 ![Made with Jupyter](https://img.shields.io/badge/Made%20with-Jupyter-orange.svg)
 [![tests](https://github.com/SamDozer/2D-Tumor-Angiogenesis-Simulation/actions/workflows/tests.yml/badge.svg)](https://github.com/SamDozer/2D-Tumor-Angiogenesis-Simulation/actions/workflows/tests.yml)
 
@@ -17,6 +17,7 @@ The simulations use Python and Jupyter Notebooks, employing the finite differenc
 
 ## Table of Contents
 
+- [Key Findings](#key-findings)
 - [Who Made What](#who-made-what)
 - [Overview](#overview)
 - [Repository Structure](#repository-structure)
@@ -26,6 +27,7 @@ The simulations use Python and Jupyter Notebooks, employing the finite differenc
 - [Corrected Versions](#corrected-versions)
 - [Known Issues in the Original Notebooks](#known-issues-in-the-original-notebooks)
 - [Extension: Vessels Set the Carrying Capacity](#extension-vessels-set-the-carrying-capacity)
+- [Extension: The Avascular-to-Vascular Switch](#extension-the-avascular-to-vascular-switch)
 - [Analyses](#analyses)
 - [Limitations](#limitations)
 - [Installation](#installation)
@@ -37,6 +39,25 @@ The simulations use Python and Jupyter Notebooks, employing the finite differenc
 
 ---
 
+## Key Findings
+
+| # | Finding | Notebooks |
+|---|---|---|
+| 1 | The 2024 notebooks had coding errors that changed the physics: diffusion 10× too weak in model 1, growth 20–1000× too slow in models 3–4, and one notebook that could not run on its own. All are fixed and documented; the originals are kept unchanged. | 01–05, [Known Issues](#known-issues-in-the-original-notebooks) |
+| 2 | Letting vessels raise the growth *rate* barely changes the tumour (area changes by at most about 0.2 %), because the boost is close to zero at the advancing edge. | 05, 07 |
+| 3 | Letting vessels set the *carrying capacity* through a nutrient does matter: where new vessels form, the tumour settles at a density of 0.45 instead of 0.27. | 06 |
+| 4 | That result is not a numerical artefact (it changes by at most 0.0001 when the numerics are refined) and holds for every parameter value tested (+37 % to +74 %). | 11, 12 |
+| 5 | Without angiogenesis the sustainable density depends on a single dimensionless group, the supply ratio, and a derived formula predicts it exactly. | 12, 13, 15 |
+| 6 | When all parameters vary together, the vessel ceiling, the angiogenesis rate and the supply ratio control the benefit of angiogenesis, and they interact. | 15 |
+| 7 | A tumour that has to recruit its own vessels stalls without them and ends 12× larger with them. In this model, though, the tumour reaches the parent vessel first; vessels crossing a gap to a distant tumour are not shown. | 16 |
+| 8 | The model's new vessels advance about 70–180× slower than measured sprouts, so its timing of vascularisation is not realistic. | 17 |
+
+| Vessels that set the carrying capacity (06) | The avascular-to-vascular switch (16) |
+|:--:|:--:|
+| ![Tumour density with and without angiogenesis](corrected/figures/06-vessel-dependent-carrying-capacity-2.png) | ![Tumour growth with and without new vessels](corrected/figures/16-avascular-vascular-switch-2.png) |
+
+---
+
 ## Who Made What
 
 The repository is split into two folders so the original work and the later additions are never mixed:
@@ -44,7 +65,7 @@ The repository is split into two folders so the original work and the later addi
 | Folder | What it is |
 |---|---|
 | [`original/`](original/) | **My summer-school work** (Coimbra, September 2024): the five notebooks, their output figures, my handwritten derivations, course notes, planning sketch and project slides. **Kept unchanged.** |
-| [`corrected/`](corrected/) | **Improvements added later (2026):** corrected versions of the five notebooks, a new extension model (06), analysis notebooks (07–12), shared code with tests, results, figures and scripts. |
+| [`corrected/`](corrected/) | **Improvements added later (2026):** corrected versions of the five notebooks, two new models (06 and 16), analysis notebooks (07–15 and 17), shared code with tests, results, figures and scripts. |
 
 The repository-level files (`README.md`, `LICENSE`, `CITATION.cff`, `requirements.txt`, `.gitignore`, `.github/`) were also added in 2026. One file in `original/` was too: `original/presentation/CBSS8-project.pdf` is a PDF export of the slides, made so GitHub can display them. The `.pptx` beside it is the original. `original/course-notes/08-model-equations-slide.pptx` is course material by Matilde Palmeira, kept for reference.
 
@@ -337,9 +358,50 @@ Parameters are in grid units and chosen for illustration, not calibrated to tiss
 
 ---
 
+## Extension: The Avascular-to-Vascular Switch
+
+[`corrected/notebooks/16-avascular-vascular-switch.ipynb`](corrected/notebooks/16-avascular-vascular-switch.ipynb) asks what model 06 assumes away: in model 06 vessels can appear anywhere, but real tumours first grow without their own blood supply, stall, and grow again once new vessels reach them. Model 16 adds an angiogenic factor $g$ (VEGF) and new vessels $V_n$ that sprout from one fixed parent vessel $V_0$ along the left edge ($x < 5$). The tumour starts at $x = 40$ on a 200 × 200 grid with closed edges.
+
+$$\frac{\partial c}{\partial t} = D_c\,\nabla^2 c + s\,(V_0 + V_n)(1 - c) - \lambda_h\, c - \lambda\, n\, c$$
+
+$$\frac{\partial n}{\partial t} = D\,\nabla^2 n + \alpha_0\, n\,\frac{N_{\max}\,c - n}{N_{\max}}$$
+
+$$\frac{\partial g}{\partial t} = D_g\,\nabla^2 g + \sigma\, n\,(1 - c) - \delta\, g - \mu\,(V_0 + V_n)\, g$$
+
+$$\frac{\partial V_n}{\partial t} = D_V\,\nabla^2 V_n - \nabla\cdot\left(\chi\, V_n\, \nabla g\right) + \beta\, V_n\, g\left(1 - \frac{V_0 + V_n}{V_{\max}}\right)$$
+
+- Starved tumour cells release VEGF. New vessels climb its gradient (chemotaxis $\chi$), spread ($D_V$) and multiply where VEGF is present ($\beta$). Vessels consume VEGF.
+- Healthy tissue also uses nutrient ($\lambda_h$), so tissue far from vessels is poorly fed.
+- This is a continuum form of tumour-induced angiogenesis in the spirit of Anderson & Chaplain (1998, [doi:10.1006/bulm.1998.0042](https://doi.org/10.1006/bulm.1998.0042)) and the mechanisms of Travasso et al. (2011) and Jafari Nivlouei et al. (2021); the equations are a simplification, not taken from those papers.
+- Chemotaxis uses a conservative upwind scheme, and the vessel and VEGF updates take adaptive sub-steps so they stay stable. Tests check that the scheme conserves vessels, keeps them non-negative and moves them up the gradient.
+
+**Criteria fixed before the runs, and what happened.** Four runs: angiogenesis *blocked* ($D_V = \chi = \beta = 0$), *active*, *chemotaxis only* ($\beta = 0$) and *growth only* ($D_V = \chi = 0$).
+
+| Criterion | Result | Value |
+|---|:--:|---|
+| 1 · The tumour stalls without new vessels (relative growth < 0.002 at the end) | PASS | 0.0018 |
+| 2 · The tumour ends ≥ 25 % larger with angiogenesis | PASS | 12.1× (7,426 vs 612) |
+| 3a · Chemotaxis alone does not help (within 25 % of blocked) | PASS | 1.00× |
+| 3b · Vessel growth alone does not help (within 25 % of blocked) | FAIL | 1.49× |
+| 4 · Vessels reach the tumour while it is still ≥ 15 cells from the parent vessel | FAIL | tumour edge at x = 5 |
+
+- **What the model shows.** The tumour grows toward its nutrient source, the parent vessel, and reaches it at about $t = 46$. New vessels then sprout into the tumour, and its growth takes off. It does **not** show vessels migrating across tissue to a distant tumour.
+- **Both vessel spreading and vessel growth are needed** for the full effect: chemotaxis alone does nothing, and growth alone gives 1.49×.
+- **Checks.** On a grid with half the spacing, the arrival time changes by one time unit (45 vs 46) and the tumour amount by at most 3 %. With hypoxic cell death added, the stall is stronger and the switch larger (18.5×).
+- **How the settings were reached.** The run length ($t = 300$) was chosen after a first run to $t = 150$ failed criterion 1, and the VEGF settings were revised after a code review showed the first design was misleading. Criterion 4 was added at that point. The notebook reports this history in full.
+- **Timing.** The new vessels advance far slower than real sprouts ([notebook 17](corrected/notebooks/17-comparison-with-data.ipynb)), so the stalled phase lasts much longer here than it would in tissue.
+
+| Tumour (top), VEGF (middle) and new vessels (bottom) in the active run |
+|:--:|
+| ![Model 16 snapshots](corrected/figures/16-avascular-vascular-switch-1.png) |
+| **Left:** tumour amount in the four runs; the dotted line marks vessel arrival. **Right:** the tumour edge reaches the parent vessel first, then the new-vessel front advances into the tumour. |
+| ![Model 16 growth curves and fronts](corrected/figures/16-avascular-vascular-switch-2.png) |
+
+---
+
 ## Analyses
 
-Six notebooks in `corrected/notebooks/` test how far the models can be trusted:
+Eleven notebooks in `corrected/notebooks/` (07–15 and 17) test how far the models can be trusted, why they behave as they do, and how they compare with measurements:
 
 | Notebook | Question | Answer |
 |---|---|---|
@@ -355,9 +417,15 @@ Six notebooks in `corrected/notebooks/` test how far the models can be trusted:
 | [16 · Avascular-to-vascular switch](corrected/notebooks/16-avascular-vascular-switch.ipynb) | Does the tumour stall without new vessels and grow once they arrive? | Yes: without new vessels it stalls, with them it ends 12× larger (18× with hypoxic cell death), confirmed on a finer grid. But the tumour grows toward the parent vessel and reaches it first, then new vessels sprout into it; vessels crossing a gap to a distant tumour is **not** shown (two of five criteria fixed in advance fail, reported as such). |
 | [17 · Comparison with data](corrected/notebooks/17-comparison-with-data.ipynb) | How fast are the model's new vessels compared with real sprouts? | About 0.14 µm/h, roughly 70–180× slower than the measured 10–25 µm/h. The vessel front is driven by vessel growth, not chemotaxis: 4× growth almost doubles the speed, while 4× chemotaxis adds 10 %. Model 16's timing is therefore not realistic. |
 
-| Grid refinement (08) | Sensitivity of model 06 (12) |
+| Γ comparison (07): raising the growth rate barely changes the tumour | Grid refinement (08): fronts too fast on a coarse grid |
 |:--:|:--:|
-| ![Grid refinement](corrected/figures/08-grid-refinement-1.png) | ![Sensitivity map](corrected/figures/12-sensitivity-analysis-2.png) |
+| ![Gamma comparison](corrected/figures/07-gamma-comparison-1.png) | ![Grid refinement](corrected/figures/08-grid-refinement-1.png) |
+| **Convergence check (11):** model 06 gives the same answer when the numerics are refined | **Sensitivity map (12):** benefit of angiogenesis over nutrient reach and supply ratio |
+| ![Convergence check](corrected/figures/11-convergence-check-1.png) | ![Sensitivity map](corrected/figures/12-sensitivity-analysis-2.png) |
+| **Dimensionless form (13):** multiplying every rate by 3 gives the same curves in scaled time | **Time course (14):** patch density, whole tumour, starvation and vessels over time |
+| ![Dimensionless collapse](corrected/figures/13-dimensionless-model06-1.png) | ![Time course](corrected/figures/14-time-course-model06-1.png) |
+| **Morris screening (15):** importance (μ\*) against nonlinearity or interaction (σ), two seeds | **Comparison with data (17):** model vessel front speed against measured sprouts (log scale) |
+| ![Morris screening](corrected/figures/15-global-sensitivity-morris-1.png) | ![Vessel speed vs measured sprouts](corrected/figures/17-comparison-with-data-1.png) |
 
 ---
 
@@ -464,7 +532,7 @@ If you use this work, please cite it with the details in [`CITATION.cff`](CITATI
 
 ## Acknowledgments
 
-This project was completed under the guidance of Professor Rui Travasso and Matilda Palmeira. I am deeply grateful for their support and insights, which enabled me to complete this project in under a week. This work was part of the Computational Biology Summer School in Coimbra in September 2024, and it also marks my first Python project. I'm proud to present this work and look forward to exploring more projects in computational biology and neuroscience in the future.
+This project was completed under the guidance of Professor Rui Travasso and Matilde Palmeira. I am deeply grateful for their support and insights, which enabled me to complete this project in under a week. This work was part of the Computational Biology Summer School in Coimbra in September 2024, and it also marks my first Python project. I'm proud to present this work and look forward to exploring more projects in computational biology and neuroscience in the future.
 
 ---
 
