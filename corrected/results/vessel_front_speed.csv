@@ -1,0 +1,4 @@
+setting,speed_cells_per_unit,speed_um_per_h,measured_low_over_model,arrival_t
+"baseline (chi = 5, beta = 1)",0.48521,0.14013,71.36,46.0
+chi x 4 (chi = 20),0.53466,0.15442,64.76,43.0
+beta x 4 (beta = 4),0.9452,0.27298,36.63,33.0

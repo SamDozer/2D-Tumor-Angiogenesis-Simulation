@@ -6,8 +6,9 @@
     "record_every": 1.0
   },
   "seed": null,
-  "code_commit": "e7d0f5c30de898baec54bfb16f58ca718c94747e",
-  "code_modified": true,
+  "code_sha256": "8e1d8a3e3c92881a23179013f16a3bc2347a02a15a1aae36ebf8dcf909acfba5",
+  "code_commit": "b2c07452413f06cc53a316c2d5336e9360536a72",
+  "code_modified": false,
   "python": "3.13.17",
   "numpy": "2.5.5",
   "matplotlib": "3.11.2"

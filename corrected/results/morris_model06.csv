@@ -1,0 +1,25 @@
+seed,parameter,output,mu_star,sigma
+1,L,benefit of angiogenesis (%),2.86492,2.52016
+1,L,density without angiogenesis,0.00433,0.00948
+1,supply_ratio,benefit of angiogenesis (%),14.68392,14.2358
+1,supply_ratio,density without angiogenesis,0.2759,0.02422
+1,beta_right,benefit of angiogenesis (%),29.72525,21.64832
+1,beta_right,density without angiogenesis,0.0,0.0
+1,alpha0,benefit of angiogenesis (%),1.82451,0.6008
+1,alpha0,density without angiogenesis,0.00093,0.00208
+1,D,benefit of angiogenesis (%),0.14381,0.21554
+1,D,density without angiogenesis,0.00044,0.00079
+1,v_max,benefit of angiogenesis (%),36.82582,15.61477
+1,v_max,density without angiogenesis,0.0,0.0
+2,L,benefit of angiogenesis (%),8.77828,11.33584
+2,L,density without angiogenesis,0.01123,0.01868
+2,supply_ratio,benefit of angiogenesis (%),20.20281,14.23828
+2,supply_ratio,density without angiogenesis,0.25642,0.02882
+2,beta_right,benefit of angiogenesis (%),23.31389,21.83004
+2,beta_right,density without angiogenesis,0.0,0.0
+2,alpha0,benefit of angiogenesis (%),2.79614,3.82007
+2,alpha0,density without angiogenesis,0.00354,0.00711
+2,D,benefit of angiogenesis (%),3.35703,4.27537
+2,D,density without angiogenesis,0.00707,0.01071
+2,v_max,benefit of angiogenesis (%),59.02114,23.47897
+2,v_max,density without angiogenesis,0.0,0.0

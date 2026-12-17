@@ -1,0 +1,50 @@
+{
+  "file": "morris_model06.csv",
+  "parameters": {
+    "bounds": {
+      "L": [
+        4.0,
+        17.0,
+        "log"
+      ],
+      "supply_ratio": [
+        0.05,
+        0.4,
+        "log"
+      ],
+      "beta_right": [
+        0.1,
+        2.0,
+        "log"
+      ],
+      "alpha0": [
+        0.5,
+        2.0,
+        "log"
+      ],
+      "D": [
+        0.05,
+        0.4,
+        "log"
+      ],
+      "v_max": [
+        2.0,
+        8.0,
+        "log"
+      ]
+    },
+    "r": 10,
+    "levels": 4,
+    "t_end": 100.0
+  },
+  "seed": [
+    1,
+    2
+  ],
+  "code_sha256": "8e1d8a3e3c92881a23179013f16a3bc2347a02a15a1aae36ebf8dcf909acfba5",
+  "code_commit": "b2c07452413f06cc53a316c2d5336e9360536a72",
+  "code_modified": false,
+  "python": "3.13.17",
+  "numpy": "2.5.5",
+  "matplotlib": "3.11.2"
+}

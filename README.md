@@ -103,13 +103,19 @@ Each notebook explores a different aspect of tumor angiogenesis:
     │   ├── 09-physical-units.ipynb         # micrometres and days
     │   ├── 10-no-flux-boundaries.ipynb     # closed edges vs wrap-around
     │   ├── 11-convergence-check.ipynb      # is model 06's result a numerical artifact?
-    │   └── 12-sensitivity-analysis.ipynb   # which parameters control the outcome?
-    ├── results/                            # CSV outputs of notebooks 11 and 12
+    │   ├── 12-sensitivity-analysis.ipynb   # which parameters control the outcome? (one at a time)
+    │   ├── 13-dimensionless-model06.ipynb  # which parameter combinations matter
+    │   ├── 14-time-course-model06.ipynb    # model 06 over time
+    │   ├── 15-global-sensitivity-morris.ipynb   # all parameters varied together
+    │   ├── 16-avascular-vascular-switch.ipynb   # new vessels sprouting from a parent vessel
+    │   └── 17-comparison-with-data.ipynb   # model vessel speed vs measured sprouts
+    ├── results/                            # every CSV the notebooks produce, each with a .json record
     ├── figures/                            # figures from the notebooks above
     │   └── upright-notes/                  # upright copies of two sideways note photos
-    ├── tests/                              # automatic tests of angiogenesis.py
+    ├── tests/                              # automatic tests of the shared code and scripts
     ├── pytest.ini
     └── scripts/
+        ├── run_all.py                      # re-runs every notebook and regenerates all results
         └── extract_results.py              # regenerates all gallery images
 ```
 
@@ -342,7 +348,12 @@ Six notebooks in `corrected/notebooks/` test how far the models can be trusted:
 | [09 · Physical units](corrected/notebooks/09-physical-units.ipynb) | What are the models in µm and days? | With 10 µm per cell and a 24 h doubling time: grids are 1–2 mm of tissue, growth runs cover 140–290 days, and fronts move 0.6–6 µm/day. Model 06's nutrient reach (80 µm) is about half the ~170 µm measured for oxygen in tumours (Thomlinson & Gray 1955, [doi:10.1038/bjc.1955.55](https://doi.org/10.1038/bjc.1955.55)). |
 | [10 · Closed edges](corrected/notebooks/10-no-flux-boundaries.ipynb) | What if the grid does not wrap around? | With no-flux edges the tumour no longer reappears on the far side. Totals change by about 4 % or less, and model 06's result (0.455 vs 0.27) is unchanged. |
 | [11 · Convergence check](corrected/notebooks/11-convergence-check.ipynb) | Is model 06's result a numerical artifact? | No. Halving the time step, doubling the nutrient sub-steps or halving the grid spacing (4× more cells) changes the densities by at most 0.0001. |
-| [12 · Sensitivity analysis](corrected/notebooks/12-sensitivity-analysis.ipynb) | Which parameters control model 06's outcome? | Angiogenesis raises the sustainable density for every value tested (+36 % to +74 %); at the measured oxygen reach (~170 µm) the benefit is +42 % to +49 %. The supply ratio sets the density, the angiogenesis rate sets the benefit until vessels saturate, and proliferation and diffusion barely matter. A derived equilibrium formula predicts the simulated densities to within about 0.01 (largest difference 0.011). Results are saved in [`corrected/results/`](corrected/results/). |
+| [12 · Sensitivity analysis](corrected/notebooks/12-sensitivity-analysis.ipynb) | Which parameters control model 06's outcome? | Angiogenesis raises the sustainable density for every value tested (+37 % to +74 %, comparing the same patch with and without angiogenesis); at the measured oxygen reach (~170 µm) the benefit is +47 % to +63 %. The supply ratio alone sets the density without angiogenesis, the angiogenesis rate sets the benefit until vessels saturate, and proliferation and diffusion barely matter. A derived equilibrium formula predicts the densities without angiogenesis exactly and with full vessels to within 0.01. |
+| [13 · Dimensionless form](corrected/notebooks/13-dimensionless-model06.ipynb) | Which combinations of parameters control model 06? | Six groups. Multiplying every rate by 3 gives identical results (to 1e-16), so only the groups matter. The steady state depends on one of them, the supply ratio, which is why proliferation and diffusion didn't matter in 12. |
+| [14 · Time course](corrected/notebooks/14-time-course-model06.ipynb) | When do things happen in model 06? | The tumour core starves by t ≈ 8–9. Without angiogenesis starvation spreads to the whole tumour by t = 100; with it, the starved core disappears after t ≈ 10. Angiogenesis takes effect at t ≈ 25, and the whole tumour ends 1.63× larger. Vessels saturate at t = 94. |
+| [15 · Morris screening](corrected/notebooks/15-global-sensitivity-morris.ipynb) | Which parameters matter when all of them vary together? | For the benefit of angiogenesis: the vessel ceiling $V_{\max}$ first, then the angiogenesis rate and the supply ratio, with strong interactions between them; the rest matter little. The density without angiogenesis depends on the supply ratio alone. The top three keep the same order across two random seeds; the exact values vary by up to 1.6×. |
+| [16 · Avascular-to-vascular switch](corrected/notebooks/16-avascular-vascular-switch.ipynb) | Does the tumour stall without new vessels and grow once they arrive? | Yes: without new vessels it stalls, with them it ends 12× larger (18× with hypoxic cell death), confirmed on a finer grid. But the tumour grows toward the parent vessel and reaches it first, then new vessels sprout into it; vessels crossing a gap to a distant tumour is **not** shown (two of five criteria fixed in advance fail, reported as such). |
+| [17 · Comparison with data](corrected/notebooks/17-comparison-with-data.ipynb) | How fast are the model's new vessels compared with real sprouts? | About 0.14 µm/h, roughly 70–180× slower than the measured 10–25 µm/h. The vessel front is driven by vessel growth, not chemotaxis: 4× growth almost doubles the speed, while 4× chemotaxis adds 10 %. Model 16's timing is therefore not realistic. |
 
 | Grid refinement (08) | Sensitivity of model 06 (12) |
 |:--:|:--:|
@@ -355,10 +366,16 @@ Six notebooks in `corrected/notebooks/` test how far the models can be trusted:
 - **Verified, not validated.**
   - The tests and analyses show that the equations are solved correctly (conservation, exact solutions, front speeds, convergence) and that the conclusions are robust within the model.
   - They do not show that the model behaves like a real tumour. No parameter is fitted to experimental data.
-  - The only quantitative link to measurements is the oxygen penetration length used to set the plausible range of $L$ (Thomlinson & Gray 1955).
+  - The quantitative links to measurements are:
+    - the oxygen penetration length used to set the plausible range of $L$ (Thomlinson & Gray 1955);
+    - the sprout speeds compared in notebook 17, which the model misses by about two orders of magnitude.
 - **Vessels are a continuous density, not a network.**
-  - There are no individual capillaries, tip cells, blood flow or VEGF field.
-  - Model 06 is a simplified continuum version of the mechanisms in the cell-based and phase-field models cited above.
+  - There are no individual capillaries, tip cells or blood flow. Only model 16 has a VEGF field.
+  - Models 06 and 16 are simplified continuum versions of the mechanisms in the cell-based and phase-field models cited above.
+- **Model 16 does not show vessels migrating to a distant tumour.**
+  - The tumour reaches the parent vessel first, and two of its five criteria fixed in advance fail.
+  - Its new vessels are 70–180× slower than measured sprouts, so its timing is not realistic ([notebooks 16](corrected/notebooks/16-avascular-vascular-switch.ipynb) and [17](corrected/notebooks/17-comparison-with-data.ipynb)).
+  - Its stall criterion passes only with a run length chosen after a first, shorter run failed it.
 - **Physical units rest on two assumptions** (10 µm per grid cell, 24 h doubling time; [notebook 09](corrected/notebooks/09-physical-units.ipynb)).
 - **Models 3–5 use a grid that is too coarse** for quantitative front speeds ([notebook 08](corrected/notebooks/08-grid-refinement.ipynb)). Model 06's main result does not have this problem ([notebook 11](corrected/notebooks/11-convergence-check.ipynb)).
 - **The domain is a 2D slice** with periodic boundaries by default ([notebook 10](corrected/notebooks/10-no-flux-boundaries.ipynb) compares closed edges).
@@ -385,9 +402,26 @@ Launch Jupyter and open a notebook from `corrected/notebooks/` or `original/note
 jupyter notebook
 ```
 
-Run the cells top to bottom (**Kernel → Restart & Run All**). The corrected notebooks are self-contained. Notebooks 01–10 run in seconds to about a minute; notebook 12 takes several minutes and notebook 11 about 15–20 minutes (its finer-grid run). The originals are slow (nested Python loops), and the original notebook 02 only runs after another notebook has defined `num_step` and `matrix_next` (see [Known Issues](#known-issues-in-the-original-notebooks)).
+Run the cells top to bottom (**Kernel → Restart & Run All**). The corrected notebooks are self-contained.
+- **Fast:** notebooks 01–10, 13 and 14 run in seconds to a few minutes.
+- **Slow:** 11, 12 and 17 take from several minutes to about 20 minutes; 15 and 16 take an hour or more.
+- **Originals:** slow (nested Python loops), and the original notebook 02 only runs after another notebook has defined `num_step` and `matrix_next` (see [Known Issues](#known-issues-in-the-original-notebooks)).
 
-To regenerate the gallery images from the notebooks' saved outputs:
+### Reproducing everything
+
+One command re-runs every corrected notebook in order and regenerates all results and figures:
+
+```bash
+python corrected/scripts/run_all.py            # everything (several hours)
+python corrected/scripts/run_all.py --fast     # skip the slow notebooks (11, 12, 15, 16, 17)
+python corrected/scripts/run_all.py --check    # also fail if any saved result changes
+```
+
+- **Pinned versions.** The Python packages are pinned in `requirements.txt` to the versions the saved results were produced with (Python 3.13).
+- **A record for every result.** Each CSV in [`corrected/results/`](corrected/results/) has a `.json` file beside it. That file records the parameters, the random seed (where one is used), the package versions, the git commit, and a SHA-256 fingerprint of the exact `angiogenesis.py` that produced it.
+- **Checked on every push.** GitHub re-runs the fast notebooks with `--check`, so a code change that alters a saved result makes the build fail.
+
+To regenerate only the gallery images from the notebooks' saved outputs:
 
 ```bash
 python corrected/scripts/extract_results.py
@@ -405,7 +439,12 @@ The corrected notebooks share their numerical code through [`corrected/angiogene
 - a refined grid describes the same tumour, and the nutrient update stays stable on it;
 - a tumour front approaches the theoretical speed $2\sqrt{D\alpha}$;
 - no-flux edges do not wrap around;
-- unstable time steps are rejected.
+- unstable time steps are rejected;
+- multiplying every rate by the same factor only changes the time unit (the dimensionless form, notebook 13);
+- Morris screening recovers known effects on a test function and is reproducible with a seed;
+- the vessel chemotaxis scheme conserves vessels, keeps them non-negative and moves them up the gradient;
+- blocked angiogenesis leaves new vessels unchanged;
+- every results file gets its metadata record, and `run_all.py --check` catches changed results.
 
 Run them with:
 
