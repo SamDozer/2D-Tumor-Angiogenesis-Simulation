@@ -3,8 +3,8 @@ message: "If you use this work, please cite it as below."
 title: "2D Tumor Angiogenesis Simulation"
 type: software
 authors:
-  - given-names: Hossam
-    family-names: Mahmoud
+  - given-names: Hossam M.
+    family-names: El-Basiouny
 repository-code: "https://github.com/SamDozer/2D-Tumor-Angiogenesis-Simulation"
 license: MIT
 doi: 10.5281/zenodo.25343293
