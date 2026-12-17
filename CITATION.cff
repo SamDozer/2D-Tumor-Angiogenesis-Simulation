@@ -7,6 +7,7 @@ authors:
     family-names: Mahmoud
 repository-code: "https://github.com/SamDozer/2D-Tumor-Angiogenesis-Simulation"
 license: MIT
+doi: 10.5281/zenodo.25343293
 abstract: >-
   Two-dimensional reaction-diffusion models of tumour growth and angiogenesis
   (Fisher-Kolmogorov diffusion and proliferation coupled to vessel growth),

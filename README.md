@@ -4,6 +4,7 @@
 ![Python](https://img.shields.io/badge/Python-3.13-blue.svg)
 ![Made with Jupyter](https://img.shields.io/badge/Made%20with-Jupyter-orange.svg)
 [![tests](https://github.com/SamDozer/2D-Tumor-Angiogenesis-Simulation/actions/workflows/tests.yml/badge.svg)](https://github.com/SamDozer/2D-Tumor-Angiogenesis-Simulation/actions/workflows/tests.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25343293.svg)](https://doi.org/10.5281/zenodo.25343293)
 
 > A series of 2D models simulating tumor angiogenesis — how tumor cells diffuse,
 > proliferate, and recruit a vascular network for nutrient supply — implemented in
@@ -527,6 +528,8 @@ They also run automatically on GitHub after every push (see the badge at the top
 ## Citation
 
 If you use this work, please cite it with the details in [`CITATION.cff`](CITATION.cff). GitHub's "Cite this repository" button reads the same file.
+
+The repository is archived on Zenodo: [doi:10.5281/zenodo.25343293](https://doi.org/10.5281/zenodo.25343293). This DOI always points to the latest version; each release also gets its own DOI (v1.1: [10.5281/zenodo.25343294](https://doi.org/10.5281/zenodo.25343294)).
 
 ---
 
