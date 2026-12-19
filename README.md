@@ -7,10 +7,10 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25343293.svg)](https://doi.org/10.5281/zenodo.25343293)
 
 > A series of 2D models simulating tumor angiogenesis — how tumor cells diffuse,
-> proliferate, and recruit a vascular network for nutrient supply — implemented in
+> proliferate, and increase local vessel density for nutrient supply — implemented in
 > Python with NumPy and Matplotlib using the finite-difference method.
 
-This repository contains a series of 2D models simulating tumor angiogenesis, focusing on how tumor cells diffuse, proliferate, and interact with a vascular network for nutrient supply. The models are implemented on a 2D grid, using simplified mathematical representations of biological processes. While the models explore various levels of complexity—ranging from basic diffusion to dynamic blood vessel growth—they remain simplified approximations of real-life tumor behavior and do not aim to be fully 3D or exhaustive in biological realism.
+This repository contains a series of 2D models simulating tumor angiogenesis, focusing on how tumor cells diffuse, proliferate, and interact with a continuous vessel density field for nutrient supply. The models are implemented on a 2D grid, using simplified mathematical representations of biological processes. While the models explore various levels of complexity—ranging from basic diffusion to dynamic blood vessel growth—they remain simplified approximations of real-life tumor behavior and do not aim to be fully 3D or exhaustive in biological realism.
 
 The simulations use Python and Jupyter Notebooks, employing the finite difference method to solve the diffusion and proliferation equations that govern tumor growth. Additionally, blood vessel growth (irrigation) is modeled to simulate how vessels dynamically develop to supply nutrients to the tumor. These models serve as educational tools for understanding basic angiogenesis processes in a 2D framework.
 
@@ -50,7 +50,7 @@ The simulations use Python and Jupyter Notebooks, employing the finite differenc
 | 4 | That result is not a numerical artefact (it changes by at most 0.0001 when the numerics are refined) and holds for every parameter value tested (+37 % to +74 %). | 11, 12 |
 | 5 | Without angiogenesis the sustainable density depends on a single dimensionless group, the supply ratio, and a derived formula predicts it exactly. | 12, 13, 15 |
 | 6 | When all parameters vary together, the vessel ceiling, the angiogenesis rate and the supply ratio control the benefit of angiogenesis, and they interact. | 15 |
-| 7 | A tumour that has to recruit its own vessels stalls without them and ends 12× larger with them. In this model, though, the tumour reaches the parent vessel first; vessels crossing a gap to a distant tumour are not shown. | 16 |
+| 7 | A tumour that has to recruit its own vessels stalls without them and ends 12× larger with them. In this model, though, the tumour is already adjacent to the parent strip at detected arrival; vessels crossing a gap to a distant tumour are not shown. | 16 |
 | 8 | The model's new vessels advance about 70–180× slower than measured sprouts, so its timing of vascularisation is not realistic. | 17 |
 
 | Vessels that set the carrying capacity (06) | The avascular-to-vascular switch (16) |
@@ -376,26 +376,28 @@ $$\frac{\partial V_n}{\partial t} = D_V\,\nabla^2 V_n - \nabla\cdot\left(\chi\, 
 - This is a continuum form of tumour-induced angiogenesis in the spirit of Anderson & Chaplain (1998, [doi:10.1006/bulm.1998.0042](https://doi.org/10.1006/bulm.1998.0042)) and the mechanisms of Travasso et al. (2011) and Jafari Nivlouei et al. (2021); the equations are a simplification, not taken from those papers.
 - Chemotaxis uses a conservative upwind scheme, and the vessel and VEGF updates take adaptive sub-steps so they stay stable. Tests check that the scheme conserves vessels, keeps them non-negative and moves them up the gradient.
 
-**Criteria fixed before the runs, and what happened.** Four runs: angiogenesis *blocked* ($D_V = \chi = \beta = 0$), *active*, *chemotaxis only* ($\beta = 0$) and *growth only* ($D_V = \chi = 0$).
+**Exploratory criteria and outcomes.** Four runs: angiogenesis *blocked* ($D_V = \chi = \beta = 0$), *active*, *diffusion and chemotaxis without growth* ($\beta = 0$) and *growth only* ($D_V = \chi = 0$).
 
 | Criterion | Result | Value |
 |---|:--:|---|
 | 1 · The tumour stalls without new vessels (relative growth < 0.002 at the end) | PASS | 0.0018 |
 | 2 · The tumour ends ≥ 25 % larger with angiogenesis | PASS | 12.1× (7,426 vs 612) |
-| 3a · Chemotaxis alone does not help (within 25 % of blocked) | PASS | 1.00× |
+| 3a · Diffusion and chemotaxis without growth stay close to blocked (within 25 % of blocked) | PASS | 1.00× |
 | 3b · Vessel growth alone does not help (within 25 % of blocked) | FAIL | 1.49× |
 | 4 · Vessels reach the tumour while it is still ≥ 15 cells from the parent vessel | FAIL | tumour edge at x = 5 |
 
 - **What the model shows.** The tumour grows toward its nutrient source, the parent vessel, and reaches it at about $t = 46$. New vessels then sprout into the tumour, and its growth takes off. It does **not** show vessels migrating across tissue to a distant tumour.
-- **Both vessel spreading and vessel growth are needed** for the full effect: chemotaxis alone does nothing, and growth alone gives 1.49×.
-- **Checks.** On a grid with half the spacing, the arrival time changes by one time unit (45 vs 46) and the tumour amount by at most 3 %. With hypoxic cell death added, the stall is stronger and the switch larger (18.5×).
+- **Separate movement from growth.** The historical `chemotaxis_only` run enables both diffusion and chemotaxis. With growth disabled, that combination gives 1.0045× the blocked mass. Growth confined to the parent strip gives 1.49×. The [eight matched controls](corrected/mechanisms/) isolate the two movement terms. With growth enabled, removing chemotaxis reduces final mass by 0.53 % with vessel diffusion and 85.52 % without it.
+
+![Tumour mass by movement and growth setting](corrected/mechanisms/controls.svg)
+- **Checks.** In the active run through t = 60, halving grid spacing changes arrival by one time unit (45 vs 46). The [mass difference](corrected/mechanisms/grid.svg) peaks at 3.51 % relative to the original grid. The t = 300 ratio has no matching fine-grid check. With hypoxic cell death added, the stall is stronger and the switch larger (18.5×).
 - **How the settings were reached.** The run length ($t = 300$) was chosen after a first run to $t = 150$ failed criterion 1, and the VEGF settings were revised after a code review showed the first design was misleading. Criterion 4 was added at that point. The notebook reports this history in full.
-- **Timing.** The new vessels advance far slower than real sprouts ([notebook 17](corrected/notebooks/17-comparison-with-data.ipynb)), so the stalled phase lasts much longer here than it would in tissue.
+- **Timing.** The new vessels advance far slower than real sprouts ([notebook 17](corrected/notebooks/17-comparison-with-data.ipynb)), so the timing cannot be directly extrapolated to tissue.
 
 | Tumour (top), VEGF (middle) and new vessels (bottom) in the active run |
 |:--:|
 | ![Model 16 snapshots](corrected/figures/16-avascular-vascular-switch-1.png) |
-| **Left:** tumour amount in the four runs; the dotted line marks vessel arrival. **Right:** the tumour edge reaches the parent vessel first, then the new-vessel front advances into the tumour. |
+| **Left:** tumour amount in the four runs; the dotted line marks vessel arrival. **Right:** at t = 46 the edge is at x = 5 and the front is at x = 7. The edge first enters x < 5 at t = 47. |
 | ![Model 16 growth curves and fronts](corrected/figures/16-avascular-vascular-switch-2.png) |
 
 ---
@@ -415,8 +417,8 @@ Eleven notebooks in `corrected/notebooks/` (07–15 and 17) test how far the mod
 | [13 · Dimensionless form](corrected/notebooks/13-dimensionless-model06.ipynb) | Which combinations of parameters control model 06? | Six groups. Multiplying every rate by 3 gives identical results (to 1e-16), so only the groups matter. The steady state depends on one of them, the supply ratio, which is why proliferation and diffusion didn't matter in 12. |
 | [14 · Time course](corrected/notebooks/14-time-course-model06.ipynb) | When do things happen in model 06? | The tumour core starves by t ≈ 8–9. Without angiogenesis starvation spreads to the whole tumour by t = 100; with it, the starved core disappears after t ≈ 10. Angiogenesis takes effect at t ≈ 25, and the whole tumour ends 1.63× larger. Vessels saturate at t = 94. |
 | [15 · Morris screening](corrected/notebooks/15-global-sensitivity-morris.ipynb) | Which parameters matter when all of them vary together? | For the benefit of angiogenesis: the vessel ceiling $V_{\max}$ first, then the angiogenesis rate and the supply ratio, with strong interactions between them; the rest matter little. The density without angiogenesis depends on the supply ratio alone. The top three keep the same order across two random seeds; the exact values vary by up to 1.6×. |
-| [16 · Avascular-to-vascular switch](corrected/notebooks/16-avascular-vascular-switch.ipynb) | Does the tumour stall without new vessels and grow once they arrive? | Yes: without new vessels it stalls, with them it ends 12× larger (18× with hypoxic cell death), confirmed on a finer grid. But the tumour grows toward the parent vessel and reaches it first, then new vessels sprout into it; vessels crossing a gap to a distant tumour is **not** shown (two of five criteria fixed in advance fail, reported as such). |
-| [17 · Comparison with data](corrected/notebooks/17-comparison-with-data.ipynb) | How fast are the model's new vessels compared with real sprouts? | About 0.14 µm/h, roughly 70–180× slower than the measured 10–25 µm/h. The vessel front is driven by vessel growth, not chemotaxis: 4× growth almost doubles the speed, while 4× chemotaxis adds 10 %. Model 16's timing is therefore not realistic. |
+| [16 · Avascular-to-vascular switch](corrected/notebooks/16-avascular-vascular-switch.ipynb) | Does the tumour stall without new vessels and grow once they arrive? | Yes: without new vessels it stalls, with them it ends 12× larger (18× with hypoxic cell death), with an early grid comparison through t = 60 only. But the tumour grows toward the parent vessel and is adjacent to it at detected vessel arrival; vessels crossing a gap to a distant tumour is **not** shown (two of five criteria fixed in advance fail, reported as such). |
+| [17 · Comparison with data](corrected/notebooks/17-comparison-with-data.ipynb) | How fast are the model's new vessels compared with real sprouts? | About 0.14 µm/h, roughly 70–180× slower than the measured 10–25 µm/h. The front is more sensitive to the tested increase in growth: 4× growth almost doubles the speed, while 4× chemotaxis adds 10 %. Model 16's timing is therefore not realistic. |
 
 | Γ comparison (07): raising the growth rate barely changes the tumour | Grid refinement (08): fronts too fast on a coarse grid |
 |:--:|:--:|
@@ -442,7 +444,7 @@ Eleven notebooks in `corrected/notebooks/` (07–15 and 17) test how far the mod
   - There are no individual capillaries, tip cells or blood flow. Only model 16 has a VEGF field.
   - Models 06 and 16 are simplified continuum versions of the mechanisms in the cell-based and phase-field models cited above.
 - **Model 16 does not show vessels migrating to a distant tumour.**
-  - The tumour reaches the parent vessel first, and two of its five criteria fixed in advance fail.
+  - At detected arrival the tumour edge is at x = 5, adjacent to the parent strip (x < 5). Two of five checks fail. The horizon and criteria were revised during exploration.
   - Its new vessels are 70–180× slower than measured sprouts, so its timing is not realistic ([notebooks 16](corrected/notebooks/16-avascular-vascular-switch.ipynb) and [17](corrected/notebooks/17-comparison-with-data.ipynb)).
   - Its stall criterion passes only with a run length chosen after a first, shorter run failed it.
 - **Physical units rest on two assumptions** (10 µm per grid cell, 24 h doubling time; [notebook 09](corrected/notebooks/09-physical-units.ipynb)).

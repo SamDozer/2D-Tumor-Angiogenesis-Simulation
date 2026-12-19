@@ -7,7 +7,7 @@ delta_x is the cell size and delta_t the time step.
 import hashlib
 
 import numpy as np
-import matplotlib.pyplot as plt
+
 
 # Fingerprint of this file as it was when imported: save_results records it, so a
 # result can be traced to the exact code that produced it.
@@ -272,7 +272,7 @@ def run_angiogenesis_switch(mode="active", *, size=200, dx=1.0, dt=0.1, t_end=30
                             death=0.0, c_death=0.15, record_every=1.0, snapshot_times=()):
     """Avascular-to-vascular switch (notebook 16): a tumour near one parent vessel, with new
     vessels that sprout from it, climb a VEGF gradient and multiply. With the default
-    settings the tumour reaches the parent vessel first and new vessels then grow into it.
+    settings the tumour is adjacent to the parent strip at detected new-vessel arrival.
 
     Fields (no-flux edges):
       n  tumour:    n_t = D lap n + alpha0 n (n_max c - n)/n_max - death n max(0, (c_death - c)/c_death)
@@ -284,7 +284,7 @@ def run_angiogenesis_switch(mode="active", *, size=200, dx=1.0, dt=0.1, t_end=30
     lam_h = D_c / L_tissue^2 (uptake by healthy tissue), s = supply_ratio * lam.
     The nutrient starts at its tumour-free steady state.
 
-    mode: "active"; "blocked" (D_V = chi = beta = 0); "chemotaxis_only" (beta = 0);
+    mode: "active"; "blocked" (D_V = chi = beta = 0); "chemotaxis_only" (legacy name: diffusion and chemotaxis, beta = 0);
     "growth_only" (D_V = chi = 0).
 
     Returns a dict with time series "t", "mass", "mean_c" (tumour-weighted mean
@@ -486,6 +486,7 @@ def lattice_speed(D, alpha, dx):
 
 def plot_snapshots(frames, title, vmax, ncols, dt, cmap="viridis", label="tumour cell density"):
     """Draw {step: 2D array} as a grid of images with a shared colour bar."""
+    import matplotlib.pyplot as plt
     nrows = int(np.ceil(len(frames) / ncols))
     fig, axes = plt.subplots(nrows, ncols, figsize=(3.2 * ncols, 3.2 * nrows), squeeze=False)
     for ax in axes.flat:

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="630" viewBox="0 0 1020 630">
+<rect width="100%" height="100%" fill="#f8fafb"/>
+<g font-family="Arial,sans-serif">
+<text x="45" y="43" fill="#007c72" font-size="15" font-weight="700" text-anchor="start">MODEL 16     /     FACTORIAL CONTROLS</text>
+<text x="45" y="88" fill="#142e44" font-size="32" font-weight="700" text-anchor="start">How does vessel movement change tumour growth?</text>
+<text x="45" y="123" fill="#4b6475" font-size="18" font-weight="400" text-anchor="start">Tumour mass at t = 300 relative to the blocked case, with all other model settings held fixed.</text>
+<path d="M46 170 L78 170" stroke="#bc4b19" stroke-width="10"/>
+<text x="91" y="176" fill="#bc4b19" font-size="17" font-weight="700" text-anchor="start">Vessel growth off</text>
+<path d="M295 170 L327 170" stroke="#007c72" stroke-width="10"/>
+<text x="340" y="176" fill="#007c72" font-size="17" font-weight="700" text-anchor="start">Vessel growth on</text>
+<path d="M282.0 215 L282.0 529" stroke="#d7e1e5" stroke-width="1"/>
+<text x="282.0" y="554" fill="#4b6475" font-size="14" font-weight="400" text-anchor="middle">0×</text>
+<path d="M369.1428571428571 215 L369.1428571428571 529" stroke="#d7e1e5" stroke-width="1"/>
+<text x="369.1428571428571" y="554" fill="#4b6475" font-size="14" font-weight="400" text-anchor="middle">2×</text>
+<path d="M456.2857142857143 215 L456.2857142857143 529" stroke="#d7e1e5" stroke-width="1"/>
+<text x="456.2857142857143" y="554" fill="#4b6475" font-size="14" font-weight="400" text-anchor="middle">4×</text>
+<path d="M543.4285714285714 215 L543.4285714285714 529" stroke="#d7e1e5" stroke-width="1"/>
+<text x="543.4285714285714" y="554" fill="#4b6475" font-size="14" font-weight="400" text-anchor="middle">6×</text>
+<path d="M630.5714285714286 215 L630.5714285714286 529" stroke="#d7e1e5" stroke-width="1"/>
+<text x="630.5714285714286" y="554" fill="#4b6475" font-size="14" font-weight="400" text-anchor="middle">8×</text>
+<path d="M717.7142857142857 215 L717.7142857142857 529" stroke="#d7e1e5" stroke-width="1"/>
+<text x="717.7142857142857" y="554" fill="#4b6475" font-size="14" font-weight="400" text-anchor="middle">10×</text>
+<path d="M804.8571428571429 215 L804.8571428571429 529" stroke="#d7e1e5" stroke-width="1"/>
+<text x="804.8571428571429" y="554" fill="#4b6475" font-size="14" font-weight="400" text-anchor="middle">12×</text>
+<path d="M892.0 215 L892.0 529" stroke="#d7e1e5" stroke-width="1"/>
+<text x="892.0" y="554" fill="#4b6475" font-size="14" font-weight="400" text-anchor="middle">14×</text>
+<text x="46" y="259" fill="#142e44" font-size="18" font-weight="600" text-anchor="start">No movement</text>
+<path d="M282 241 L325.57142857142856 241" stroke="#bc4b19" stroke-width="15"/>
+<text x="335.57142857142856" y="246" fill="#bc4b19" font-size="15" font-weight="700" text-anchor="start">1.00×</text>
+<path d="M282 265 L346.952189864876 265" stroke="#007c72" stroke-width="15"/>
+<text x="356.952189864876" y="270" fill="#007c72" font-size="15" font-weight="700" text-anchor="start">1.49×</text>
+<text x="46" y="338" fill="#142e44" font-size="18" font-weight="600" text-anchor="start">Chemotaxis only</text>
+<path d="M282 320 L325.7330370776869 320" stroke="#bc4b19" stroke-width="15"/>
+<text x="335.7330370776869" y="325" fill="#bc4b19" font-size="15" font-weight="700" text-anchor="start">1.00×</text>
+<path d="M282 344 L730.4689155892801 344" stroke="#007c72" stroke-width="15"/>
+<text x="740.4689155892801" y="349" fill="#007c72" font-size="15" font-weight="700" text-anchor="start">10.29×</text>
+<text x="46" y="417" fill="#142e44" font-size="18" font-weight="600" text-anchor="start">Diffusion only</text>
+<path d="M282 399 L325.656604004287 399" stroke="#bc4b19" stroke-width="15"/>
+<text x="335.656604004287" y="404" fill="#bc4b19" font-size="15" font-weight="700" text-anchor="start">1.00×</text>
+<path d="M282 423 L808.0872399318474 423" stroke="#007c72" stroke-width="15"/>
+<text x="818.0872399318474" y="428" fill="#007c72" font-size="15" font-weight="700" text-anchor="start">12.07×</text>
+<text x="46" y="496" fill="#142e44" font-size="18" font-weight="600" text-anchor="start">Both</text>
+<path d="M282 478 L325.76613297873024 478" stroke="#bc4b19" stroke-width="15"/>
+<text x="335.76613297873024" y="483" fill="#bc4b19" font-size="15" font-weight="700" text-anchor="start">1.00×</text>
+<path d="M282 502 L810.9133447585275 502" stroke="#007c72" stroke-width="15"/>
+<text x="820.9133447585275" y="507" fill="#007c72" font-size="15" font-weight="700" text-anchor="start">12.14×</text>
+<text x="46" y="601" fill="#4b6475" font-size="16" font-weight="400" text-anchor="start">One deterministic simulation per setting. Movement refers to new vessels. All cases retain the parent vessel.</text>
+</g></svg>
