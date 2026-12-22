@@ -536,7 +536,7 @@ They also run automatically on GitHub after every push (see the badge at the top
 
 If you use this work, please cite it with the details in [`CITATION.cff`](CITATION.cff). GitHub's "Cite this repository" button reads the same file.
 
-The repository is archived on Zenodo: [doi:10.5281/zenodo.25343293](https://doi.org/10.5281/zenodo.25343293). This DOI always points to the latest version; each release also gets its own DOI (v1.1: [10.5281/zenodo.25343294](https://doi.org/10.5281/zenodo.25343294)).
+The repository is archived on Zenodo: [doi:10.5281/zenodo.25343293](https://doi.org/10.5281/zenodo.25343293). This DOI always points to the latest version; each release also gets its own DOI (v1.2: [10.5281/zenodo.25540599](https://doi.org/10.5281/zenodo.25540599)).
 
 ---
 
