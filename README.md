@@ -52,6 +52,7 @@ The simulations use Python and Jupyter Notebooks, employing the finite differenc
 | 6 | When all parameters vary together, the vessel ceiling, the angiogenesis rate and the supply ratio control the benefit of angiogenesis, and they interact. | 15 |
 | 7 | A tumour fed by a single vessel stays in a thin layer along it. When it can recruit new vessels it spreads into the tissue and is 11.9× larger by the end of the run. In this model the tumour is already next to the parent vessel when new vessels arrive; vessels crossing a gap to a distant tumour are not shown. | 16 |
 | 8 | The model's new vessels advance about 70–180× slower than measured sprouts, so its timing of vascularisation is not realistic. | 17 |
+| 9 | A nutrient-limited growth model fitted to published spheroid measurements predicts the size of spheroids it was not fitted to within about 2 %. It does not forecast better than a simple logistic curve, and it misses how the dead core develops over time. Three of six tests with limits set in advance pass. | 18 |
 
 | Vessels that set the carrying capacity (06) | New vessels from a parent vessel (16) |
 |:--:|:--:|
@@ -117,6 +118,8 @@ Each notebook explores a different aspect of tumor angiogenesis:
 │   └── notes.docx                          # working notes
 └── corrected/                              # IMPROVEMENTS ADDED LATER (2026)
     ├── angiogenesis.py                     # shared code imported by the notebooks
+    ├── spheroid.py                         # spheroid growth model and fitting (notebook 18)
+    ├── data/spheroids/                     # published measurements (CC BY 4.0) used in notebook 18
     ├── notebooks/
     │   ├── 01-…05-*.ipynb                  # corrected versions of the five originals
     │   ├── 06-vessel-dependent-carrying-capacity.ipynb   # extension model
@@ -130,7 +133,8 @@ Each notebook explores a different aspect of tumor angiogenesis:
     │   ├── 14-time-course-model06.ipynb    # model 06 over time
     │   ├── 15-global-sensitivity-morris.ipynb   # all parameters varied together
     │   ├── 16-avascular-vascular-switch.ipynb   # new vessels sprouting from a parent vessel
-    │   └── 17-comparison-with-data.ipynb   # model vessel speed vs measured sprouts
+    │   ├── 17-comparison-with-data.ipynb   # model vessel speed vs measured sprouts
+    │   └── 18-spheroid-data-fit.ipynb      # growth model fitted to measured spheroids
     ├── results/                            # every CSV the notebooks produce, each with a .json record
     ├── figures/                            # figures from the notebooks above
     │   └── upright-notes/                  # upright copies of two sideways note photos
@@ -408,7 +412,7 @@ $$\frac{\partial V_n}{\partial t} = D_V\,\nabla^2 V_n - \nabla\cdot\left(\chi\, 
 
 ## Analyses
 
-Eleven notebooks in `corrected/notebooks/` (07–15 and 17) test how far the models can be trusted, why they behave as they do, and how they compare with measurements:
+Twelve notebooks in `corrected/notebooks/` (07–18) test how far the models can be trusted, why they behave as they do, and how they compare with measurements:
 
 | Notebook | Question | Answer |
 |---|---|---|
@@ -423,6 +427,7 @@ Eleven notebooks in `corrected/notebooks/` (07–15 and 17) test how far the mod
 | [15 · Morris screening](corrected/notebooks/15-global-sensitivity-morris.ipynb) | Which parameters matter when all of them vary together? | For the benefit of angiogenesis: the vessel ceiling $V_{\max}$ first, then the angiogenesis rate and the supply ratio, with strong interactions between them; the rest matter little. The density without angiogenesis depends on the supply ratio alone. The top three keep the same order across two random seeds; the exact values vary by up to 1.6×. |
 | [16 · New vessels from a parent vessel](corrected/notebooks/16-avascular-vascular-switch.ipynb) | What changes when a tumour can recruit new vessels from a nearby one? | Without them it stays in a thin layer along the parent vessel and keeps growing slowly; it does not stall. With them it spreads into the tissue and ends 11.9× larger (16.9× with hypoxic cell death). The tumour is already next to the parent vessel when new vessels arrive; vessels crossing a gap to a distant tumour is **not** shown. Three of five criteria fail and are reported as such. |
 | [17 · Comparison with data](corrected/notebooks/17-comparison-with-data.ipynb) | How fast are the model's new vessels compared with real sprouts? | About 0.14 µm/h, roughly 70–180× slower than the measured 10–25 µm/h. The front is more sensitive to the tested increase in growth: 4× growth almost doubles the speed, while 4× chemotaxis adds 10 %. Model 16's timing is therefore not realistic. |
+| [18 · Spheroid data fit](corrected/notebooks/18-spheroid-data-fit.ipynb) | Can a nutrient-limited model fitted only to the size of real tumour spheroids predict their dead core? | Partly. Fitted to melanoma spheroids from Browning et al. (2021, [doi:10.7554/eLife.73020](https://doi.org/10.7554/eLife.73020)), it predicts a new starting size with 1.0 % and 2.2 % error in two cell lines. Its forecasts of days 15–21 are less accurate than a logistic curve's. Its dead-core error is 0.098 and 0.102 of the radius against a limit of 0.10, so one cell line passes narrowly and the other fails. The model ties the core to size alone, while the measured core keeps growing after the spheroid stops (WM983b) or appears later than predicted (WM793b). |
 
 | Γ comparison (07): raising the growth rate barely changes the tumour | Grid refinement (08): fronts too fast on a coarse grid |
 |:--:|:--:|
@@ -434,16 +439,24 @@ Eleven notebooks in `corrected/notebooks/` (07–15 and 17) test how far the mod
 | **Morris screening (15):** importance (μ\*) against nonlinearity or interaction (σ), two seeds | **Comparison with data (17):** model vessel front speed against measured sprouts (log scale) |
 | ![Morris screening](corrected/figures/15-global-sensitivity-morris-1.png) | ![Vessel speed vs measured sprouts](corrected/figures/17-comparison-with-data-1.png) |
 
+**Spheroid data fit (18):** measured dead core (points) against the prediction from spheroid size alone (lines), and the critical radius the images imply
+
+![Measured and predicted dead core](corrected/figures/18-spheroid-data-fit-2.png)
+
 ---
 
 ## Limitations
 
 - **Verified, not validated.**
   - The tests and analyses show that the equations are solved correctly (conservation, exact solutions, front speeds, convergence) and that the conclusions are robust within the model.
-  - They do not show that the model behaves like a real tumour. No parameter is fitted to experimental data.
+  - They do not show that the model behaves like a real tumour. No parameter of models 1–6 or 16 is fitted to experimental data.
   - The quantitative links to measurements are:
     - the oxygen penetration length used to set the plausible range of $L$ (Thomlinson & Gray 1955);
-    - the sprout speeds compared in notebook 17, which the model misses by about two orders of magnitude.
+    - the sprout speeds compared in notebook 17, which the model misses by about two orders of magnitude;
+    - the spheroid measurements in [notebook 18](corrected/notebooks/18-spheroid-data-fit.ipynb). They test nutrient-limited growth in a separate spherical model, not the 2D models or anything about vessels.
+- **The spheroid fit has limits of its own.**
+  - It uses one dataset with two melanoma cell lines grown in a dish. The group averages had been looked at before the test limits were set, though no model had been fitted.
+  - The narrow dead-core pass for WM983b is not robust: it becomes a fail (0.104) when days with a core predicted too early are counted.
 - **Vessels are a continuous density, not a network.**
   - There are no individual capillaries, tip cells or blood flow. Only model 16 has a VEGF field.
   - Models 06 and 16 are simplified continuum versions of the mechanisms in the cell-based and phase-field models cited above.
@@ -465,7 +478,7 @@ cd 2D-Tumor-Angiogenesis-Simulation
 pip install -r requirements.txt
 ```
 
-**Requirements:** Python 3.x, Jupyter Notebook, and the libraries `numpy` and `matplotlib` (installed by the command above).
+**Requirements:** Python 3.x, Jupyter Notebook, and the libraries `numpy`, `matplotlib` and `scipy` (installed by the command above).
 
 ---
 
@@ -478,7 +491,7 @@ jupyter notebook
 ```
 
 Run the cells top to bottom (**Kernel → Restart & Run All**). The corrected notebooks are self-contained.
-- **Fast:** notebooks 01–10, 13 and 14 run in seconds to a few minutes.
+- **Fast:** notebooks 01–10, 13, 14 and 18 run in seconds to a few minutes.
 - **Slow:** 11, 12 and 17 take from several minutes to about 20 minutes; 15 and 16 take an hour or more.
 - **Originals:** slow (nested Python loops), and the original notebook 02 only runs after another notebook has defined `num_step` and `matrix_next` (see [Known Issues](#known-issues-in-the-original-notebooks)).
 
@@ -493,7 +506,7 @@ python corrected/scripts/run_all.py --check    # also fail if any saved result c
 ```
 
 - **Pinned versions.** The Python packages are pinned in `requirements.txt` to the versions the saved results were produced with (Python 3.13).
-- **A record for every result.** Each CSV in [`corrected/results/`](corrected/results/) has a `.json` file beside it. That file records the parameters, the random seed (where one is used), the package versions, the git commit, and a SHA-256 fingerprint of the exact `angiogenesis.py` that produced it.
+- **A record for every result.** Each CSV in [`corrected/results/`](corrected/results/) has a `.json` file beside it. That file records the parameters, the random seed (where one is used), the package versions, the git commit, and a SHA-256 fingerprint of the exact `angiogenesis.py` that produced it (and of `spheroid.py` for notebook 18).
 - **Checked on every push.** GitHub re-runs the fast notebooks with `--check`, so a code change that alters a saved result makes the build fail.
 
 To regenerate only the gallery images from the notebooks' saved outputs:
@@ -520,6 +533,7 @@ The corrected notebooks share their numerical code through [`corrected/angiogene
 - the vessel chemotaxis scheme conserves vessels, keeps them non-negative and moves them up the gradient;
 - blocked angiogenesis leaves new vessels unchanged;
 - model 16 does not depend on the length of its box until the tumour nears the ends, and reports when it does;
+- the spheroid model matches its exact solutions, and the fit recovers known parameters from made-up data;
 - every results file gets its metadata record, and `run_all.py --check` catches changed results.
 
 Run them with:
@@ -554,4 +568,4 @@ This project was completed under the guidance of Professor Rui Travasso and Mati
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). The two files in [`corrected/data/spheroids/`](corrected/data/spheroids/README.md) come from Browning et al. (2021) and are under CC BY 4.0.

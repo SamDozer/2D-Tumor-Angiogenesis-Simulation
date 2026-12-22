@@ -9,6 +9,6 @@ Two files copied unchanged from Browning et al. (2021), used in [notebook 18](..
 | File | Rows | Content | SHA-256 |
 |---|---|---|---|
 | `IncucyteData.csv` | 14,416 | outer radius `R` (µm) every 6 hours | `f0665a7f…dc91e1` |
-| `AllConfocalData.csv` | 994 | `R`, inhibited fraction `ϕ` and dead-core fraction `η` of the radius, from sections of fixed spheroids | `ed33ada3…4a6682` |
+| `AllConfocalData.csv` | 994 | `R`, inhibited fraction `ϕ` and dead-core fraction `η` of the radius, from confocal images of fixed spheroids at their widest cross-section | `ed33ada3…4a6682` |
 
 `CellLine` is `983b` (WM983b) or `793b` (WM793b), both melanoma. `InitialCondition` is the number of cells seeded.

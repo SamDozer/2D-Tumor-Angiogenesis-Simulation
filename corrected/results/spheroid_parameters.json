@@ -1,0 +1,24 @@
+{
+  "file": "spheroid_parameters.csv",
+  "parameters": {
+    "spheroid_py_sha256": "3e1423aa06233559600c1e7c6343c2ba02d63920109408b3f05482af208fa951",
+    "scipy": "1.18.1",
+    "days": {
+      "983b": [
+        4.0,
+        21.0
+      ],
+      "793b": [
+        5.0,
+        21.0
+      ]
+    }
+  },
+  "seed": 0,
+  "code_sha256": "77a67e60ca05f532e4df9a0ec9011f92b45fbaa2e4e228a58dfb839519ceec2a",
+  "code_commit": "2bd8ac475b9ecf0e24f598cffa6a349d364e4501",
+  "code_modified": false,
+  "python": "3.13.17",
+  "numpy": "2.5.5",
+  "matplotlib": "3.11.2"
+}

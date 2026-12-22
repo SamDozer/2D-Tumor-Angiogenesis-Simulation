@@ -29,8 +29,9 @@ def test_final_core_balances_growth_and_loss():
 
 def test_time_step_is_small_enough():
     kw = dict(s=0.5, m=1.0, Rc=150.0)
-    coarse, fine = (sp.nutrient_growth(120.0, [0.0, 5.0, 20.0], dt=d, **kw) for d in (0.1, 0.01))
-    assert coarse == pytest.approx(fine, rel=1e-5)
+    default = sp.nutrient_growth(120.0, [0.0, 5.0, 20.0], **kw)
+    fine = sp.nutrient_growth(120.0, [0.0, 5.0, 20.0], dt=0.01, **kw)
+    assert default == pytest.approx(fine, rel=1e-5)
 
 
 def test_logistic_growth_solves_its_equation():

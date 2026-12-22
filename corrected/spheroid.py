@@ -23,7 +23,7 @@ def core_fraction(R, Rc):
     return np.where(q >= 1, 0.0, 0.5 + np.cos((2 * np.pi - np.arccos(2 * q - 1)) / 3))
 
 
-def nutrient_growth(R0, days, s, m, Rc, dt=0.1):
+def nutrient_growth(R0, days, s, m, Rc, dt=0.25):
     """Radius on each of `days` (the first is the start, where R = R0), from
     dR/dt = R/3 [s (1 - h^3) - m h^3], with fourth-order Runge-Kutta steps of about dt.
     R0 may be an array; the result has shape (len(days),) + shape of R0."""
@@ -107,10 +107,10 @@ def fit(model, days, R, starts=12, seed=0, fixed=None, guess=None):
             "rss": float(2 * best.cost), "n": int(R[seen].size), "p": len(best.x), "all_rss": sorted(float(2 * r.cost) for r in runs)}
 
 
-def profile_interval(model, days, R, best, name, grid, starts=3):
+def profile_interval(model, days, R, best, name, grid, starts=1):
     """Approximate 95 % range of one parameter: the grid values for which the best fit
     of all the others stays within the F-test limit. Each grid value starts from its
-    neighbour's fit and from `starts` random guesses. Returns (low, high, rss on the grid)."""
+    neighbour's fit and from `starts` random guesses as well. Returns (low, high, rss on the grid)."""
     grid = np.asarray(grid, dtype=float)
     rss = np.empty(len(grid))
     middle = int(np.argmin(np.abs(np.log(grid / best["params"][name]))))
