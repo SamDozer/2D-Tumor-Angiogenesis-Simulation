@@ -61,7 +61,8 @@ MODELS = {
 
 def fit(model, days, R, starts=12, seed=0, fixed=None, guess=None):
     """Least-squares fit of a model to mean radii R (one row per day, one column per
-    starting size). Parameters are shared; every column has its own starting radius.
+    starting size). Days with a missing mean are predicted but not used in the fit.
+    Parameters are shared; every column has its own starting radius.
     `starts` random starting guesses are tried and the best is kept; `guess` (a result of
     this function) is tried as well. `fixed` holds some parameters at given values. Returns a dict with "params", "R0", "fitted", "rss",
     "n", "p" (number of fitted values) and "all_rss" (one per starting guess)."""
@@ -70,6 +71,7 @@ def fit(model, days, R, starts=12, seed=0, fixed=None, guess=None):
     free = [k for k, name in enumerate(names) if name not in fixed]
     low, high = np.log(low), np.log(high)
     R = np.asarray(R, dtype=float)
+    seen = np.isfinite(R).all(axis=1)
     rng = np.random.default_rng(seed)
 
     def unpack(z):
@@ -83,13 +85,13 @@ def fit(model, days, R, starts=12, seed=0, fixed=None, guess=None):
         return function(R0, days, **params)                 # (days, parameter sets, starting sizes)
 
     def residuals(z):
-        return (predict(z)[:, 0] - R).ravel()
+        return (predict(z)[seen, 0] - R[seen]).ravel()
 
     def jacobian(z, step=1e-5):
         """Central differences, with all shifted parameter sets solved in one call."""
         shift = step * np.eye(len(z))
         up, down = np.split(predict(np.concatenate([z + shift, z - shift])), 2, axis=1)
-        return ((up - down) / (2 * step)).transpose(0, 2, 1).reshape(R.size, len(z))
+        return ((up - down) / (2 * step))[seen].transpose(0, 2, 1).reshape(-1, len(z))
 
     lower = np.concatenate([low[free], np.log(R[0] * 0.7)])
     upper = np.concatenate([high[free], np.log(R[0] * 1.3)])
@@ -102,7 +104,7 @@ def fit(model, days, R, starts=12, seed=0, fixed=None, guess=None):
     best = min(runs, key=lambda run: run.cost)
     params, R0 = unpack(best.x)
     return {"params": {k: float(np.squeeze(params[k])) for k in names}, "R0": R0[0], "fitted": predict(best.x)[:, 0],
-            "rss": float(2 * best.cost), "n": R.size, "p": len(best.x), "all_rss": sorted(float(2 * r.cost) for r in runs)}
+            "rss": float(2 * best.cost), "n": int(R[seen].size), "p": len(best.x), "all_rss": sorted(float(2 * r.cost) for r in runs)}
 
 
 def profile_interval(model, days, R, best, name, grid, starts=3):

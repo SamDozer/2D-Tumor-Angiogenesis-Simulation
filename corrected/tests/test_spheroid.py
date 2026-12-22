@@ -49,6 +49,16 @@ def test_fit_recovers_known_parameters():
     assert sp.fit("nutrient", days, noisy, starts=4)["params"] == pytest.approx(true, rel=0.15)
 
 
+def test_fit_predicts_days_without_a_measurement():
+    days = np.arange(4.0, 22.0)
+    R = sp.nutrient_growth(np.array([150.0, 240.0]), days, s=0.45, m=0.8, Rc=180.0)
+    gap = R.copy()
+    gap[12] = np.nan
+    b = sp.fit("nutrient", days, gap, starts=2)
+    assert b["n"] == R.size - 2
+    assert b["fitted"] == pytest.approx(R, rel=1e-4)
+
+
 def test_load_counts_and_skips_missing_values(tmp_path):
     path = tmp_path / "d.csv"
     path.write_text("CellLine,InitialCondition,Day,R\na,10,1,2\na,10,1,4\na,10,1,NaN\nb,10,1,9\na,20,1,5\n")
