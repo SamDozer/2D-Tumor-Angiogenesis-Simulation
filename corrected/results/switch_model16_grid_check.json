@@ -6,11 +6,15 @@
       1.0,
       0.5
     ],
-    "t_end": 60.0
+    "t_end": 60.0,
+    "height": [
+      400,
+      200
+    ]
   },
   "seed": null,
-  "code_sha256": "8e1d8a3e3c92881a23179013f16a3bc2347a02a15a1aae36ebf8dcf909acfba5",
-  "code_commit": "b2c07452413f06cc53a316c2d5336e9360536a72",
+  "code_sha256": "77a67e60ca05f532e4df9a0ec9011f92b45fbaa2e4e228a58dfb839519ceec2a",
+  "code_commit": "6e082179678e279d2424bc11a6039c21ec47c140",
   "code_modified": false,
   "python": "3.13.17",
   "numpy": "2.5.5",

@@ -1,12 +1,14 @@
 # When does directed vessel migration matter?
 
-In this model, the effect of chemotaxis depends on whether vessels can spread by diffusion. With vessel growth and diffusion enabled, switching off chemotaxis reduces final tumour mass by 0.53%. With growth enabled and diffusion disabled, switching off chemotaxis reduces it by 85.52%. These two comparisons use the corresponding chemotaxis-on case as denominator.
+In this model, the effect of chemotaxis depends on whether vessels can spread by diffusion. With vessel growth and diffusion enabled, switching off chemotaxis barely changes final tumour mass (0.83% higher). With growth enabled and diffusion disabled, switching off chemotaxis reduces it by 83.74%. These two comparisons use the corresponding chemotaxis-on case as denominator.
 
 ![Final tumour mass across eight controls](controls.svg)
 
 ## What the controls isolate
 
-The original model 16 key `chemotaxis_only` disables growth but retains vessel diffusion. Its original criterion therefore tests both forms of transport together. Here all eight combinations are run using the same initial fields. Only vessel diffusion (0 or 0.05), chemotaxis (0 or 5) and vessel growth (0 or 1) change. Tumour diffusion stays enabled. All cases retain a fixed parent vessel and the initial seed.
+The original model 16 key `chemotaxis_only` disables growth but retains vessel diffusion. Its original criterion therefore tests both forms of transport together. Here all eight combinations are run using the same initial fields. Only vessel diffusion (0 or 0.05), chemotaxis (0 or 5) and vessel growth (0 or 1) change. Tumour diffusion stays enabled. All cases retain a fixed parent vessel and the initial seed. The box is 400 cells long along the parent vessel, so no tumour reaches its ends by t = 300.
+
+The first version of these controls used a 200-cell box, in which the tumours reached both ends. There, switching off chemotaxis with diffusion enabled lowered the final mass by 0.53%. The sign changed in the longer box, so an effect this small should not be read as a benefit or a cost of chemotaxis.
 
 With vessel growth switched on, the density front moves at 0.485 grid units per model time unit with both movement mechanisms, 0.466 with diffusion alone and 0.422 with chemotaxis alone. With neither, it stays in the parent strip. The slope follows notebook 17 using positions from 10 to 40 through t = 150. Missing slopes indicate insufficient qualifying positions. A threshold front is different from an individual sprout tip.
 
@@ -27,7 +29,7 @@ python corrected/mechanisms/analyse.py
 python corrected/mechanisms/grid.py
 ```
 
-Add `--simulate` to the first command to recompute all eight trajectories, which can take considerable time. The scripts are separate from the notebook runner. Each three-digit filename encodes diffusion, chemotaxis and growth in that order. A one enables the default value. The analysis checks every recorded mass, mean nutrient and vessel total for the four historical cases against the rounded archive, checks the active front and verifies conservation of vessel amount without growth.
+Add `--simulate` to the first command to recompute all eight trajectories in parallel (about an hour on 8 cores). The scripts are separate from the notebook runner. Each three-digit filename encodes diffusion, chemotaxis and growth in that order. A one enables the default value. The analysis checks every recorded mass, mean nutrient and vessel total for the four historical cases against the rounded archive, checks the active front and verifies conservation of vessel amount without growth.
 
-The archived notebook plots retain the original labels until rerun. The code and new figures distinguish the movement terms. The initial execution used the solver at cd04057 with the plotting import deferred. The packaged solver also clarifies documentation. Its numerical equations are unchanged.
+The notebook keeps the historical key `chemotaxis_only` for the case with both movement terms and no vessel growth. The solver fingerprint is in `metadata.json`.
 

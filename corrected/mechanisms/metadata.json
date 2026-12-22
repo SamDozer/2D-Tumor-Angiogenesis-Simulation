@@ -1,9 +1,8 @@
 {
-  "solver_sha256": "c808ecb5b9c0370220b03e68fe8ed060f982f60832728e690533ba6faa4d5bbb",
+  "solver_sha256": "77a67e60ca05f532e4df9a0ec9011f92b45fbaa2e4e228a58dfb839519ceec2a",
   "python": "3.13.17",
-  "numpy": "2.4.6",
+  "numpy": "2.5.5",
+  "parameters": "run_angiogenesis_switch defaults with height = 400 and D_V, chi and beta in summary.csv",
   "seed": null,
-  "base": "cd04057, plotting import deferred for headless execution. Numerical code unchanged.",
-  "parameters": "run_angiogenesis_switch defaults except D_V, chi and beta in summary.csv",
   "key": "diffusion, chemotaxis, growth. 1 = default, 0 = disabled"
 }

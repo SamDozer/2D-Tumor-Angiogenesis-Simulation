@@ -1,0 +1,18 @@
+{
+  "file": "switch_model16_box_check.csv",
+  "parameters": {
+    "t_end": 300.0,
+    "box_lengths": [
+      200,
+      400,
+      600
+    ]
+  },
+  "seed": null,
+  "code_sha256": "77a67e60ca05f532e4df9a0ec9011f92b45fbaa2e4e228a58dfb839519ceec2a",
+  "code_commit": "6e082179678e279d2424bc11a6039c21ec47c140",
+  "code_modified": false,
+  "python": "3.13.17",
+  "numpy": "2.5.5",
+  "matplotlib": "3.11.2"
+}
