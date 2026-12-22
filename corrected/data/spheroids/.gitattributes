@@ -1,0 +1,2 @@
+# keep the data files byte-identical to the source on every system
+*.csv -text

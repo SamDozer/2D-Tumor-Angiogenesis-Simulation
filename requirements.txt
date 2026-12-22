@@ -5,6 +5,7 @@
 
 numpy==2.5.5
 matplotlib==3.11.2
+scipy==1.18.1             # fitting in notebook 18
 
 # Running and re-executing the notebooks (corrected/scripts/run_all.py)
 jupyter==1.1.1
