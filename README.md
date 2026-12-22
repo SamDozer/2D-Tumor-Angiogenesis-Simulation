@@ -534,9 +534,15 @@ They also run automatically on GitHub after every push (see the badge at the top
 
 ## Citation
 
-If you use this work, please cite it with the details in [`CITATION.cff`](CITATION.cff). GitHub's "Cite this repository" button reads the same file.
+If you use this work, please cite:
 
-The repository is archived on Zenodo: [doi:10.5281/zenodo.25343293](https://doi.org/10.5281/zenodo.25343293). This DOI always points to the latest version; each release also gets its own DOI (v1.2: [10.5281/zenodo.25540599](https://doi.org/10.5281/zenodo.25540599)).
+> El-Basiouny, H. M. (2026). *2D Tumor Angiogenesis Simulation* (Version 1.2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25343293
+
+This DOI always opens the newest version. To cite version 1.2 exactly, use its own DOI: [10.5281/zenodo.25540599](https://doi.org/10.5281/zenodo.25540599).
+
+The same details are in [`CITATION.cff`](CITATION.cff), which GitHub's "Cite this repository" button reads.
+
+**Use version 1.2 or later for model 16.** Version 1.1 reported that the tumour stalls without new vessels and ends 12.1× larger with them. The corrected result: without new vessels the tumour stays in a thin layer along the existing vessel and keeps growing slowly; with them it spreads into the tissue and is 11.9× larger at the end of the run ([details](#extension-new-vessels-from-a-parent-vessel)).
 
 ---
 
