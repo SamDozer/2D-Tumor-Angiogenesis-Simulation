@@ -226,6 +226,21 @@ def test_switch_rejects_unknown_mode():
         ag.run_angiogenesis_switch("sideways", size=20, t_end=0.1)
 
 
+def test_switch_result_does_not_depend_on_box_height_before_contact():
+    # a taller box changes nothing until the tumour nears the ends of the box
+    kw = dict(size=60, t_end=5.0, tumour_x=30.0, tumour_sigma=4.0)
+    short = ag.run_angiogenesis_switch("active", height=80, **kw)
+    tall = ag.run_angiogenesis_switch("active", height=120, **kw)
+    assert tall["n"].shape == (120, 60)
+    assert tall["mass"][-1] == pytest.approx(short["mass"][-1], rel=1e-3)
+
+
+def test_switch_reports_when_the_tumour_touches_the_box():
+    kw = dict(size=60, t_end=1.0, tumour_x=30.0, A=0.5)
+    assert ag.run_angiogenesis_switch("blocked", height=20, **kw)["wall_gap"][-1] == 0.0
+    assert ag.run_angiogenesis_switch("blocked", height=200, **kw)["wall_gap"][-1] > 40
+
+
 def test_switch_active_run_is_finite_and_nonnegative():
     out = ag.run_angiogenesis_switch("active", size=60, t_end=5.0, tumour_x=30.0)
     for f in ("n", "c", "g", "Vn"):

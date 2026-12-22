@@ -264,7 +264,7 @@ def _near(mask, cells):
     return out
 
 
-def run_angiogenesis_switch(mode="active", *, size=200, dx=1.0, dt=0.1, t_end=300.0,
+def run_angiogenesis_switch(mode="active", *, size=200, height=None, dx=1.0, dt=0.1, t_end=300.0,
                             D=0.2, alpha0=1.0, n_max=1.0, D_c=40.0, L=8.0, supply_ratio=0.1,
                             L_tissue=20.0, band=5.0, V_parent=2.0, v_max=4.0, seed_V=0.1,
                             D_g=20.0, delta=0.05, sigma=1.0, mu=0.1, D_V=0.05, chi=5.0, beta=1.0,
@@ -284,13 +284,19 @@ def run_angiogenesis_switch(mode="active", *, size=200, dx=1.0, dt=0.1, t_end=30
     lam_h = D_c / L_tissue^2 (uptake by healthy tissue), s = supply_ratio * lam.
     The nutrient starts at its tumour-free steady state.
 
+    The box is `size` wide (x, away from the parent vessel) and `height` long (y, along
+    the vessel; default: same as size). The tumour spreads along the vessel, so for long
+    runs choose a height that keeps "wall_gap" well above zero: once the tumour touches
+    the closed ends of the box its growth slows for that reason alone.
+
     mode: "active"; "blocked" (D_V = chi = beta = 0); "chemotaxis_only" (legacy name: diffusion and chemotaxis, beta = 0);
     "growth_only" (D_V = chi = 0).
 
     Returns a dict with time series "t", "mass", "mean_c" (tumour-weighted mean
     nutrient), "vessels" (total new vessels), "front" (x position of the new-vessel front, the largest x where
     the column maximum of Vn is >= 0.5), "tumour_edge" (smallest x with n >= 0.05, i.e. the
-    tumour side facing the parent vessel), "near_tumour" (largest Vn within 5 cells of
+    tumour side facing the parent vessel), "tumour_far_edge" (largest x with n >= 0.05),
+    "wall_gap" (distance from the tumour to the nearer end of the box in y), "near_tumour" (largest Vn within 5 cells of
     the tumour, i.e. of n >= 0.05); "arrival" (first time near_tumour >= 0.5, or None);
     "snapshots" {time: (n, c, g, Vn)}; final fields; and the sub-step counts used.
     """
@@ -301,9 +307,10 @@ def run_angiogenesis_switch(mode="active", *, size=200, dx=1.0, dt=0.1, t_end=30
     if mode in ("blocked", "chemotaxis_only"):
         beta = 0.0
     l = int(round(size / dx))
-    x = np.arange(l) * dx
-    X = np.broadcast_to(x, (l, l))
-    Y = X.T
+    height = size if height is None else height
+    rows = int(round(height / dx))
+    X = np.broadcast_to(np.arange(l) * dx, (rows, l))
+    Y = np.broadcast_to(np.arange(rows)[:, None] * dx, (rows, l))
     lam, lam_h = D_c / L**2, D_c / L_tissue**2
     s = supply_ratio * lam
     check_stability(D, dt, dx)
@@ -313,19 +320,19 @@ def run_angiogenesis_switch(mode="active", *, size=200, dx=1.0, dt=0.1, t_end=30
 
     V0 = np.where(X < band, V_parent, 0.0)
     Vn = np.where(X < band, seed_V, 0.0)
-    n = A * np.exp(-((X - tumour_x)**2 + (Y - size / 2)**2) / (2 * tumour_sigma**2))
+    n = A * np.exp(-((X - tumour_x)**2 + (Y - height / 2)**2) / (2 * tumour_sigma**2))
     if cutoff:
         n[n < cutoff] = 0.0
-    c = np.zeros((l, l))
+    c = np.zeros((rows, l))
     for _ in range(int(np.ceil(5 / lam_h / dt_c))):     # tumour-free steady state (5 relaxation times)
         c = c + dt_c * (D_c * laplacian(c, dx, "noflux") + s * V0 * (1 - c) - lam_h * c)
-    g = np.zeros((l, l))
+    g = np.zeros((rows, l))
 
     steps = int(round(t_end / dt))
     every = max(1, int(round(record_every / dt)))
     snap_steps = {int(round(t / dt)): t for t in snapshot_times}
     out = {"t": [], "mass": [], "mean_c": [], "vessels": [], "front": [], "tumour_edge": [],
-           "near_tumour": [], "snapshots": {}, "nutrient_substeps": k_c, "max_vessel_substeps": 0}
+           "tumour_far_edge": [], "wall_gap": [], "near_tumour": [], "snapshots": {}, "nutrient_substeps": k_c, "max_vessel_substeps": 0}
     for step in range(1, steps + 1):
         V = V0 + Vn
         # nutrient: more sub-steps if new vessels pushed the total above the assumed maximum
@@ -360,6 +367,9 @@ def run_angiogenesis_switch(mode="active", *, size=200, dx=1.0, dt=0.1, t_end=30
             out["front"].append(float(cols.max() * dx) if cols.size else np.nan)
             edge_cols = np.nonzero(tumour.any(axis=0))[0]
             out["tumour_edge"].append(float(edge_cols.min() * dx) if edge_cols.size else np.nan)
+            out["tumour_far_edge"].append(float(edge_cols.max() * dx) if edge_cols.size else np.nan)
+            edge_rows = np.nonzero(tumour.any(axis=1))[0]
+            out["wall_gap"].append(float(min(edge_rows.min(), rows - 1 - edge_rows.max()) * dx) if edge_rows.size else np.nan)
             out["near_tumour"].append(float(Vn[_near(tumour, int(round(5 / dx)))].max()) if tumour.any() else 0.0)
         if step in snap_steps:
             out["snapshots"][snap_steps[step]] = (n.copy(), c.copy(), g.copy(), Vn.copy())

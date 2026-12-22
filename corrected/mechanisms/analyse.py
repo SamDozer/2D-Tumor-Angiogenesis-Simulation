@@ -15,9 +15,10 @@ for i in range(8):
     k=f'{i:03b}'
     d,t,b=map(int,k)
     args=dict(D_V=.05*d, chi=5.*t, beta=1.*b)
+    # 400 cells along the parent vessel, so the tumour never touches the ends of the box
     path=here/f'{k}.csv'
     if '--simulate' in sys.argv:
-        out=ag.run_angiogenesis_switch(**args)
+        out=ag.run_angiogenesis_switch(height=400,**args)
         for field in ('n','c','g','Vn'):
             if not np.isfinite(out[field]).all() or out[field].min()<0:
                 raise ValueError((k,field))
@@ -29,7 +30,7 @@ for i in range(8):
         for name in ('mass','vessels','mean_c'):
             np.testing.assert_allclose(r[name],old[archive[k]+'_'+name],atol=5.01e-6,rtol=0)
     if not b:
-        np.testing.assert_allclose(r['vessels'],100.,rtol=1e-10)
+        np.testing.assert_allclose(r['vessels'],200.,rtol=1e-10)
     x=r['front']
     keep=(x>=10)&(x<=40)&(r['time']<=150)
     slope=np.polyfit(r['time'][keep],x[keep],1)[0] if keep.sum()>=3 else np.nan
@@ -43,7 +44,7 @@ with (here/'summary.csv').open('w',newline='') as f:
     w.writerows(rows)
 if '--simulate' in sys.argv:
     meta=dict(solver_sha256=ag.CODE_SHA256,python=platform.python_version(),numpy=np.__version__,
-              parameters='run_angiogenesis_switch defaults with D_V, chi and beta in summary.csv',
+              parameters='run_angiogenesis_switch defaults with height = 400 and D_V, chi and beta in summary.csv',
               seed=None, key='diffusion, chemotaxis, growth. 1 = default, 0 = disabled')
     (here/'metadata.json').write_text(json.dumps(meta,indent=2)+'\n')
 from figure import draw
