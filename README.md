@@ -550,9 +550,9 @@ They also run automatically on GitHub after every push (see the badge at the top
 
 If you use this work, please cite:
 
-> El-Basiouny, H. M. (2026). *2D Tumor Angiogenesis Simulation* (Version 1.2) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25343293
+> El-Basiouny, H. M. (2026). *2D Tumor Angiogenesis Simulation* (Version 1.3) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25343293
 
-This DOI always opens the newest version. To cite version 1.2 exactly, use its own DOI: [10.5281/zenodo.25540599](https://doi.org/10.5281/zenodo.25540599).
+This DOI always opens the newest version. Each version also has its own DOI, listed on that page; use it to cite one version exactly.
 
 The same details are in [`CITATION.cff`](CITATION.cff), which GitHub's "Cite this repository" button reads.
 

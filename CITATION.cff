@@ -18,8 +18,9 @@ abstract: >-
   (vessels that set the carrying capacity through a nutrient, and
   VEGF-driven sprouting of new vessels from a parent vessel), and
   analyses of numerical convergence, sensitivity (one-at-a-time and Morris
-  screening), the dimensionless form, and a comparison of vessel speed with
-  measured sprout speeds. Results are reproducible with one command, with
+  screening), the dimensionless form, a comparison of vessel speed with
+  measured sprout speeds, and a nutrient-limited growth model fitted to
+  published tumour spheroid measurements. Results are reproducible with one command, with
   pinned versions and a metadata record for every result.
 keywords:
   - tumor angiogenesis
@@ -29,3 +30,5 @@ keywords:
   - computational biology
   - sensitivity analysis
   - VEGF
+  - tumour spheroids
+  - parameter estimation
