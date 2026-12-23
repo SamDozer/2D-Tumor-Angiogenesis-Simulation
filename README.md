@@ -10,6 +10,8 @@
 > proliferate, and increase local vessel density for nutrient supply — implemented in
 > Python with NumPy and Matplotlib using the finite-difference method.
 
+**📄 [Read the project report (PDF, 4 pages)](corrected/report/angiogenesis-report.pdf)**
+
 This repository contains a series of 2D models simulating tumor angiogenesis, focusing on how tumor cells diffuse, proliferate, and interact with a continuous vessel density field for nutrient supply. The models are implemented on a 2D grid, using simplified mathematical representations of biological processes. While the models explore various levels of complexity—ranging from basic diffusion to dynamic blood vessel growth—they remain simplified approximations of real-life tumor behavior and do not aim to be fully 3D or exhaustive in biological realism.
 
 The simulations use Python and Jupyter Notebooks, employing the finite difference method to solve the diffusion and proliferation equations that govern tumor growth. Additionally, blood vessel growth (irrigation) is modeled to simulate how vessels dynamically develop to supply nutrients to the tumor. These models serve as educational tools for understanding basic angiogenesis processes in a 2D framework.
@@ -67,7 +69,7 @@ The repository is split into two folders so the original work and the later addi
 | Folder | What it is |
 |---|---|
 | [`original/`](original/) | **My summer-school work** (Coimbra, September 2024): the five notebooks, their output figures, my handwritten derivations, course notes, planning sketch and project slides. **Kept unchanged.** |
-| [`corrected/`](corrected/) | **Improvements added later (2026):** corrected versions of the five notebooks, two new models (06 and 16), analysis notebooks (07–15 and 17), shared code with tests, results, figures and scripts. |
+| [`corrected/`](corrected/) | **Improvements added later (2026):** corrected versions of the five notebooks, two new models (06 and 16), analysis notebooks (07–15 and 17), a growth model fitted to measured spheroids (18), shared code with tests, results, figures, scripts and a short report. |
 
 The repository-level files (`README.md`, `LICENSE`, `CITATION.cff`, `requirements.txt`, `.gitignore`, `.github/`) were also added in 2026. One file in `original/` was too: `original/presentation/CBSS8-project.pdf` is a PDF export of the slides, made so GitHub can display them. The `.pptx` beside it is the original. `original/course-notes/08-model-equations-slide.pptx` is course material by Matilde Palmeira, kept for reference.
 
@@ -138,6 +140,7 @@ Each notebook explores a different aspect of tumor angiogenesis:
     ├── results/                            # every CSV the notebooks produce, each with a .json record
     ├── figures/                            # figures from the notebooks above
     │   └── upright-notes/                  # upright copies of two sideways note photos
+    ├── report/                             # project report (PDF) and the files that build it
     ├── tests/                              # automatic tests of the shared code and scripts
     ├── pytest.ini
     └── scripts/
