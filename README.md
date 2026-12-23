@@ -10,7 +10,7 @@
 > proliferate, and increase local vessel density for nutrient supply — implemented in
 > Python with NumPy and Matplotlib using the finite-difference method.
 
-**📄 [Read the project report (PDF, 4 pages)](corrected/report/angiogenesis-report.pdf)**
+**📄 [Read the project report (PDF, 4 pages)](corrected/report/angiogenesis-report.pdf)** · [Project history and future work (PDF, 5 pages)](corrected/report/angiogenesis-project-history.pdf)
 
 This repository contains a series of 2D models simulating tumor angiogenesis, focusing on how tumor cells diffuse, proliferate, and interact with a continuous vessel density field for nutrient supply. The models are implemented on a 2D grid, using simplified mathematical representations of biological processes. While the models explore various levels of complexity—ranging from basic diffusion to dynamic blood vessel growth—they remain simplified approximations of real-life tumor behavior and do not aim to be fully 3D or exhaustive in biological realism.
 
@@ -140,7 +140,7 @@ Each notebook explores a different aspect of tumor angiogenesis:
     ├── results/                            # every CSV the notebooks produce, each with a .json record
     ├── figures/                            # figures from the notebooks above
     │   └── upright-notes/                  # upright copies of two sideways note photos
-    ├── report/                             # project report (PDF) and the files that build it
+    ├── report/                             # project report and history (PDF), and the files that build them
     ├── tests/                              # automatic tests of the shared code and scripts
     ├── pytest.ini
     └── scripts/

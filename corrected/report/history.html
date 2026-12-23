@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>2D Tumor Angiogenesis Simulation: project history, results and future work</title>
+<meta name="author" content="Hossam M. El-Basiouny">
+<style>
+@page { size: A4; margin: 17mm 18mm 17mm; @bottom-center { content: counter(page) " / " counter(pages); font: 8pt "Segoe UI"; color: #666; } }
+body { font: 10pt/1.38 Cambria, Georgia, serif; color: #111; margin: 0; text-align: justify; hyphens: auto; }
+h1 { font: 600 17pt/1.2 "Segoe UI", sans-serif; margin: 0 0 4pt; text-align: left; color: #12355b; }
+h2 { font: 600 11.5pt/1.2 "Segoe UI", sans-serif; margin: 11pt 0 3pt; color: #12355b; break-after: avoid; }
+p { margin: 0 0 5.5pt; orphans: 3; widows: 3; }
+.by { font: 9pt/1.4 "Segoe UI", sans-serif; text-align: left; color: #333; margin-bottom: 8pt; }
+.abstract { border-left: 3px solid #12355b; background: #f2f5f9; padding: 6pt 9pt; margin: 0 0 4pt; }
+figure { margin: 7pt 0 8pt; break-inside: avoid; } figure img { width: 100%; display: block; }
+figcaption, caption { font: 8pt/1.35 "Segoe UI", sans-serif; text-align: left; color: #222; margin-top: 3pt; }
+table { border-collapse: collapse; width: 100%; font: 8.5pt/1.35 "Segoe UI", sans-serif; margin: 7pt 0 8pt; break-inside: avoid; text-align: left; }
+caption { caption-side: top; margin-bottom: 3pt; } thead { border-top: 1px solid #111; border-bottom: 1px solid #111; } tbody { border-bottom: 1px solid #111; }
+th, td { padding: 2.5pt 6pt 2.5pt 0; } th { font-weight: 600; }
+math[display=block] { margin: 4pt 0 6pt; font-size: 10pt; }
+ol.refs { font-size: 8.5pt; line-height: 1.3; padding-left: 15pt; margin: 0; text-align: left; } ol.refs li { margin-bottom: 1.5pt; }
+a { color: #12355b; text-decoration: none; }
+
+h3 { font: 600 10pt/1.25 "Segoe UI", sans-serif; margin: 7pt 0 2pt; color: #333; break-after: avoid; }
+td { vertical-align: top; } td:first-child { white-space: nowrap; padding-right: 9pt; }
+.wrap td:first-child { white-space: normal; }
+ul { margin: 0 0 6pt; padding-left: 14pt; text-align: left; } ul li { margin-bottom: 2pt; }
+.notes { display: flex; gap: 6pt; } .notes img { height: 39mm; width: auto; }
+.two { display: grid; grid-template-columns: 1.27fr 1fr; gap: 10pt; align-items: end; width: 84%; margin: 0 auto; }
+.when { font: 600 8.5pt "Segoe UI", sans-serif; color: #D55E00; margin: 0 0 3pt; text-align: left; break-after: avoid; }
+</style></head><body>
+<h1>2D Tumor Angiogenesis Simulation<br>Project history, results and future work</h1>
+<div class="by"><b>Hossam M. El-Basiouny</b> &nbsp;·&nbsp; September 2024 to December 2026 &nbsp;·&nbsp; Software version 1.3<br>
+Code: <a href="https://github.com/SamDozer/2D-Tumor-Angiogenesis-Simulation">github.com/SamDozer/2D-Tumor-Angiogenesis-Simulation</a> &nbsp;·&nbsp; DOI: <a href="https://doi.org/10.5281/zenodo.25343293">10.5281/zenodo.25343293</a></div>
+<div class="abstract"><b>Summary.</b> This project started as five simple computer models of a growing tumour, written at a summer school in 2024. It now has corrected versions of those models, two new models of how blood vessels feed a tumour, ten analysis notebooks, and a growth model fitted to published measurements of tumour spheroids. The main result is that vessels change the outcome when they set how many cells the tissue can sustain, and barely matter when they only speed up growth. The fit to real data gave a mixed answer: three of six tests passed. This document tells the story in order, including the mistakes that were found and corrected. A shorter scientific report is in the same folder of the repository.</div>
+
+<table><caption><b>Table 1. The project in order.</b> Dates come from the dated photos of the handwritten notes, the Git history and the published releases.</caption>
+<thead><tr><th>Date</th><th>Step</th><th>Outcome</th></tr></thead><tbody>
+<tr><td>Sept 2024</td><td>Summer school in Coimbra</td><td>Five models, from simple diffusion to growing vessels</td></tr>
+<tr><td>Oct 2024</td><td>First upload to GitHub</td><td>Code, figures and notes made public</td></tr>
+<tr><td>July 2026</td><td>Repository reorganised</td><td>Clear folders, licence and installation instructions</td></tr>
+<tr><td>12 Nov 2026</td><td>Corrections and first extension</td><td>Errors fixed; model 06 added; shared code, tests and notebooks 07–10</td></tr>
+<tr><td>1 Dec 2026</td><td>Checks on model 06</td><td>Convergence and sensitivity analysis (11, 12)</td></tr>
+<tr><td>17 Dec 2026</td><td>Second extension; versions 1.0 and 1.1</td><td>Notebooks 13–17, one-command reproduction, first DOI</td></tr>
+<tr><td>22 Dec 2026</td><td>Version 1.2</td><td>Error in model 16 found and corrected</td></tr>
+<tr><td>23 Dec 2026</td><td>Version 1.3</td><td>First fit to experimental data (18)</td></tr>
+</tbody></table>
+
+<h2>1. The summer school: five models</h2>
+<p class="when">September 2024</p>
+<p>The project began at the Computational Biology Summer School in Coimbra, under the guidance of Rui Travasso and Matilde Palmeira. It was my first Python project and was completed in under a week. The question was how a tumour grows and how it gains the blood vessels that feed it. I worked out the equations by hand, turned them into update rules on a grid (Figure 1), and built five models, each adding one process to the one before.</p>
+<figure><div class="notes"><img src="notes-01.jpg" alt="Handwritten Fisher-Kolmogorov equation"><img src="notes-03.jpg" alt="Handwritten discretisation"><img src="notes-05.jpg" alt="Handwritten vessel coupling"></div><figcaption><b>Figure 1. Handwritten notes from the summer school.</b> Left: the growth equation and the starting tumour. Middle: turning the equation into a step-by-step update. Right: adding the effect of vessels.</figcaption></figure>
+<table><caption><b>Table 2. The five original models.</b></caption><thead><tr><th>Model</th><th>What it adds</th><th>What it was meant to show</th></tr></thead><tbody>
+<tr><td>01 One region</td><td>Diffusion</td><td>A round tumour spreads evenly</td></tr>
+<tr><td>02 Three regions</td><td>Several starting tumours</td><td>Separate regions spread and merge</td></tr>
+<tr><td>03 Growth, little movement</td><td>Cell division up to a maximum density</td><td>Regions fill up with little spreading</td></tr>
+<tr><td>04 Growth and movement</td><td>Faster diffusion</td><td>A front moves outward</td></tr>
+<tr><td>05 Blood vessels</td><td>Vessels that grow and speed up cell division</td><td>The first link between tumour and vessels</td></tr>
+</tbody></table>
+
+<h2>2. Finding and fixing the errors</h2>
+<p class="when">October 2024 to 12 November 2026</p>
+<p>The code went on GitHub in October 2024 and was reorganised in July 2026. A closer review then showed that the 2024 notebooks did not solve exactly the equations they described. The original files were kept unchanged, and corrected versions were written beside them.</p>
+<table class="wrap"><caption><b>Table 3. Main errors in the 2024 notebooks.</b></caption><thead><tr><th>Model</th><th>Error</th><th>Effect</th></tr></thead><tbody>
+<tr><td>01</td><td>A step-size factor was wrong, and a growth term was included</td><td>Diffusion 10 times too weak; not a diffusion-only model</td></tr>
+<tr><td>02</td><td>Two variables were never defined</td><td>The notebook could not run on its own</td></tr>
+<tr><td style="white-space:nowrap">03, 04</td><td>Growth was multiplied by the diffusion coefficient</td><td>Growth 1000 and 20 times too slow</td></tr>
+<tr><td>05</td><td>The same mistake, plus a different vessel equation from the course</td><td>Tumour and vessels did not follow the intended model</td></tr>
+</tbody></table>
+<p>The corrections led to an unexpected result. In the corrected model 05, vessels had almost no effect: the tumour area changed by at most about 0.2 % (notebook 07). Faster division does not help at the advancing edge, where few vessels have formed, or in the centre, where the tumour is already full. This raised the question behind the rest of the project: how must vessels act for them to matter?</p>
+
+<h2>3. Model 06: vessels that feed the tumour</h2>
+<p class="when">12 November 2026</p>
+<p>In model 06, vessels release a nutrient that diffuses through the tissue and is used up by tumour cells. The local nutrient level sets the carrying capacity, which is the number of cells the tissue can sustain. Starved cells cause new vessels to grow. The idea follows mechanisms in published models by Travasso and colleagues [1, 2], in a simplified form.</p>
+<p>With this change, vessels matter. The tumour settles at a density of 0.45 where new vessels can form and 0.27 where they cannot (Figure 2).</p>
+<figure><img src="figure1.svg" alt="Model 06 maps and density over time"><figcaption><b>Figure 2. Model 06.</b> (a–c) State at time 100, with new vessels blocked in the left half and allowed in the right half. (d) Mean tumour density in a patch in each half.</figcaption></figure>
+
+<h2>4. Can the result be trusted?</h2>
+<p class="when">12 November to 17 December 2026</p>
+<p>A simulation can give a wrong answer because of its grid, its time step or a lucky choice of parameters. Notebooks 08 to 15 tested each possibility.</p>
+<table><caption><b>Table 4. Checks and analyses.</b></caption><thead><tr><th>Notebook</th><th>Question</th><th>Answer</th></tr></thead><tbody>
+<tr><td>08 Grid</td><td>Is the grid fine enough?</td><td>Not for tumour fronts: 4.4, 1.3 and 1.1 times too fast in models 03, 04 and 05</td></tr>
+<tr><td>09 Units</td><td>What do the numbers mean in tissue?</td><td>With 10 µm cells and a 24 h doubling time, the grids cover 1–2 mm</td></tr>
+<tr><td>10 Edges</td><td>Do the grid edges matter?</td><td>Totals change by about 4 % or less; model 06’s result stays</td></tr>
+<tr><td>11 Convergence</td><td>Is model 06 a numerical artefact?</td><td>No: densities change by at most 0.0001</td></tr>
+<tr><td>12 Sensitivity</td><td>Does it depend on the parameters?</td><td>Vessels help for every value tested, by 37 % to 74 %</td></tr>
+<tr><td>13 Scaling</td><td>Which combinations matter?</td><td>Six groups; the final density without new vessels depends on one, the supply ratio</td></tr>
+<tr><td>14 Time course</td><td>When do things happen?</td><td>The core starves by time 8–9; new vessels take effect at about 25</td></tr>
+<tr><td>15 Screening</td><td>What matters when everything varies?</td><td>Maximum vessel density, then the vessel growth rate and the supply ratio</td></tr>
+</tbody></table>
+<figure><div class="two"><img src="../figures/08-grid-refinement-1.png" alt="Front speed against grid spacing"><img src="../figures/12-sensitivity-analysis-2.png" alt="Benefit of angiogenesis over two parameters"></div><figcaption><b>Figure 3. Two of the checks.</b> Left (08): a coarse grid makes tumour fronts too fast, as theory predicts. Right (12): the gain in density from new vessels, over nutrient reach and supply ratio.</figcaption></figure>
+
+<h2>5. Model 16: new vessels from an existing one</h2>
+<p class="when">17 to 22 December 2026</p>
+<p>In model 06, vessels can appear anywhere. Model 16 is more realistic: new vessels must sprout from one existing vessel and follow VEGF, a signal released by starved cells. Without new vessels, the tumour stays in a thin layer along the existing vessel. With them, it spreads into the tissue and is 11.9 times larger at time 300 (Figure 4).</p>
+<figure><img src="figure2.svg" alt="Model 16 growth, spread and box check"><figcaption><b>Figure 4. Model 16.</b> (a) Total tumour amount. (b) Distance of the tumour’s outer edge from the side with the existing vessel. (c) The apparent stall appears only in the 200-cell box used in version 1.1.</figcaption></figure>
+<h3>A mistake found and corrected</h3>
+<p>Version 1.1 reported that the tumour stops growing without new vessels. A later check showed that it had only reached the ends of the simulated box. In a box twice as long it keeps growing slowly (Figure 4c). Version 1.2 corrected the result, added a check that stops the analysis if this happens again, and explained the change publicly.</p>
+<h3>What it does not show</h3>
+<p>Three of the model’s five criteria fail, and some criteria were revised during development. The tumour had already grown up to the existing vessel when new ones arrived, so the model does not show vessels crossing tissue to reach a distant tumour. Notebook 17 compared vessel speed with published measurements: the model’s vessels advance 70 to 180 times more slowly than the 10–25 µm/h compiled for real sprouts [1]. Its timing is therefore not realistic.</p>
+
+<h2>6. Notebook 18: a test against real tumour cells</h2>
+<p class="when">23 December 2026</p>
+<p>Until this point no parameter had been fitted to an experiment. Browning et al. [3] published measurements of spheroids, which are balls of tumour cells grown without blood vessels. Their centre starves and dies, which makes them a direct test of the nutrient idea. A simple model of the Greenspan type [4] was fitted to spheroid size only, and then asked to predict the dead core. The pass limits were saved before fitting, although the data averages had already been looked at.</p>
+<table><caption><b>Table 5. Results of the six tests.</b> Average errors, with the comparison in brackets: a logistic curve for size, the best constant value for the core.</caption>
+<thead><tr><th>Test</th><th>Limit</th><th>WM983b cells</th><th>Result</th><th>WM793b cells</th><th>Result</th></tr></thead><tbody>
+<tr><td>Radius of a new starting size</td><td>5 %</td><td>1.0 % (0.9 %)</td><td>pass</td><td>2.2 % (2.0 %)</td><td>pass</td></tr>
+<tr><td>Forecast of radius, days 15–21</td><td>5 %</td><td>2.4 % (1.8 %)</td><td>fail</td><td>5.1 % (3.8 %)</td><td>fail</td></tr>
+<tr><td>Dead core / radius, from size alone</td><td>0.10</td><td>0.098 (0.127)</td><td>pass</td><td>0.102 (0.124)</td><td>fail</td></tr></tbody></table>
+<p>The forecasts failed because they also had to beat the logistic curve; for WM793b the error was above 5 % as well. The WM983b core result is a narrow pass and not a robust one: it becomes 0.104 when days with a core predicted too early are counted. The reason for the misses is clear in Figure 5. In the model, one size always has the same core. In WM983b the real core keeps growing after the spheroid stops, and in WM793b it appears days later than predicted.</p>
+<figure><img src="figure3.svg" alt="Spheroid fit and dead-core prediction"><figcaption><b>Figure 5. Model (lines) against measurements (points).</b> (a, c) Radius, used in the fit. (b, d) Dead core as a share of the radius, predicted without using these measurements.</figcaption></figure>
+
+<h2>7. Where the project stands</h2>
+<table class="wrap"><thead><tr><th>Supported by the work so far</th><th>Not shown</th></tr></thead><tbody>
+<tr><td>Vessels matter in these models when they set the carrying capacity</td><td>That the 2D models match a real tumour</td></tr>
+<tr><td>Model 06’s result does not depend on the grid, time step or tested parameters</td><td>Realistic vessel speed, individual vessels or blood flow</td></tr>
+<tr><td>Nutrient-limited growth is consistent with spheroid size</td><td>That it explains size better than a logistic curve</td></tr>
+<tr><td>The dead core does not depend on size alone</td><td>Which mechanism explains the difference</td></tr></tbody></table>
+<p>The project is open source, has 49 automated tests, and can be regenerated with one command. Every result file records the settings and software versions that produced it.</p>
+
+<h2>8. Future work</h2>
+<p>These steps are plans and have not been started. They are listed in the order I would do them.</p>
+<table class="wrap"><thead><tr><th style="width:27%">Step</th><th>Why</th><th>How to judge it</th></tr></thead><tbody>
+<tr><td>1. Dead core with a memory</td><td>Real cores change while size stays the same. Dead material would build up and clear over time.</td><td>Better core prediction on data kept out of model building, with limits set first</td></tr>
+<tr><td>2. Better uncertainty</td><td>The data files do not say which readings come from the same spheroid, so the current ranges are approximate.</td><td>Data that follow individual spheroids, and ranges that allow for repeated readings</td></tr>
+<tr><td>3. Link the fit to the 2D models</td><td>The fit gives a nutrient reach of about 130 µm; model 06 uses 80 µm, chosen for illustration.</td><td>Repeat the main results with the fitted reach</td></tr>
+<tr><td>4. Full grid check of model 16</td><td>The finer grid has been tested only up to time 60 of 300.</td><td>The 11.9-fold difference holds on the finer grid</td></tr>
+<tr><td>5. More realistic vessels</td><td>Vessels are a smooth density and move far too slowly.</td><td>Separate sprouts whose speed matches 10–25 µm/h</td></tr>
+<tr><td>6. Simulated treatment</td><td>Blocking new vessels at different times would ask when such a treatment matters in the model.</td><td>Only after steps 3 to 5, and as a question about the model, not patients</td></tr>
+</tbody></table>
+<p><b>Acknowledgements.</b> I thank Rui Travasso and Matilde Palmeira for their guidance at the summer school, and Browning et al. for making their data public (CC BY 4.0).</p>
+<h2>References</h2>
+<ol class="refs">
+<li>Jafari Nivlouei S, Soltani M, Carvalho J, Travasso R, Salimpour MR, Shirani E. Multiscale modeling of tumor growth and angiogenesis: evaluation of tumor-targeted therapy. <i>PLoS Comput Biol</i> 2021;17:e1009081. <a href="https://doi.org/10.1371/journal.pcbi.1009081">doi:10.1371/journal.pcbi.1009081</a></li>
+<li>Travasso RDM, Corvera Poiré E, Castro M, Rodríguez-Manzaneque JC, Hernández-Machado A. Tumor angiogenesis and vascular patterning: a mathematical model. <i>PLoS ONE</i> 2011;6:e19989. <a href="https://doi.org/10.1371/journal.pone.0019989">doi:10.1371/journal.pone.0019989</a></li>
+<li>Browning AP, Sharp JA, Murphy RJ, Gunasingh G, Lawson B, Burrage K, Haass NK, Simpson MJ. Quantitative analysis of tumour spheroid structure. <i>eLife</i> 2021;10:e73020. <a href="https://doi.org/10.7554/eLife.73020">doi:10.7554/eLife.73020</a></li>
+<li>Greenspan HP. Models for the growth of a solid tumor by diffusion. <i>Stud Appl Math</i> 1972;51:317–340. <a href="https://doi.org/10.1002/sapm1972514317">doi:10.1002/sapm1972514317</a></li>
+</ol>
+</body></html>
