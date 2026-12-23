@@ -565,7 +565,7 @@ The same details are in [`CITATION.cff`](CITATION.cff), which GitHub's "Cite thi
 
 ## Acknowledgments
 
-This project was completed under the guidance of Professor Rui Travasso and Matilde Palmeira. I am deeply grateful for their support and insights, which enabled me to complete this project in under a week. This work was part of the Computational Biology Summer School in Coimbra in September 2024, and it also marks my first Python project. I'm proud to present this work and look forward to exploring more projects in computational biology and neuroscience in the future.
+This project was completed under the guidance of Professor Rui Travasso and Matilde Palmeira. I am deeply grateful for their support and insights, which enabled me to complete this project in under a week. This work was part of the Computational Biology Summer School in Coimbra in September 2024, and it was also the first Python project I built on my own. I'm proud to present this work and look forward to exploring more projects in computational biology and neuroscience in the future.
 
 ---
 
